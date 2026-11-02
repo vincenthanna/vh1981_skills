@@ -342,6 +342,33 @@ if [ -d /proc/self ]; then
 fi
 ev s2 SessionEnd prompt_input_exit | sh_
 assert_eq "an explicit exit drops the record" "s1.json" "$(ls "$SS/repo/.claude/sessions")"
+# A reboot can take the pane down before the tmux server; the record must outlive that.
+mkdir -p "$SS/stub"
+printf '#!/bin/sh\necho %%1\n' > "$SS/stub/tmux"
+chmod +x "$SS/stub/tmux"
+end_closed() {  # <session id> <systemctl script>; the tmux server runs, the session's pane is gone
+  printf '#!/bin/sh\n%s\n' "$2" > "$SS/stub/systemctl"; chmod +x "$SS/stub/systemctl"
+  ev "$1" Stop | sh_
+  python3 - "$SS/repo/.claude/sessions/$1.json" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1]))
+r["tmux"] = {"pane": "%99", "session": "work", "window": 3, "name": "kb"}
+json.dump(r, open(sys.argv[1], "w"))
+PY
+  ev "$1" SessionEnd other | sh_ "PATH=$SS/stub:$PATH"
+}
+end_closed s5 'echo stopping; exit 1'
+assert_contains "a session ended by a shutdown keeps its record" '"ended": "other"' "$(cat "$SS/repo/.claude/sessions/s5.json" 2>&1)"
+rm -f "$SS/repo/.claude/sessions/s5.json"
+end_closed s6 'echo running'
+assert_eq "closing a window on a running host drops the record" "s1.json" "$(ls "$SS/repo/.claude/sessions")"
+end_closed s7 'echo degraded; exit 1'
+assert_eq "a degraded host is not a shutdown" "s1.json" "$(ls "$SS/repo/.claude/sessions")"
+if [ -d /run/systemd/system ]; then
+  end_closed s8 'exit 1'
+  assert_contains "a shutdown past the bus still keeps the record" '"ended": "other"' "$(cat "$SS/repo/.claude/sessions/s8.json" 2>&1)"
+  rm -f "$SS/repo/.claude/sessions/s8.json"
+fi
 assert_eq "VH1981_SESSIONS=0 disables the hook" "s1.json" "$(ev s3 Stop | sh_ VH1981_SESSIONS=0; ls "$SS/repo/.claude/sessions")"
 assert_eq "a malformed session id is ignored" "s1.json" "$(ev ../x Stop | sh_; ls "$SS/repo/.claude/sessions")"
 assert_eq "headless runs (claude -p, SDK) are not listed" "s1.json" "$(ev s4 Stop | sh_ CLAUDE_CODE_ENTRYPOINT=sdk-cli; ls "$SS/repo/.claude/sessions")"

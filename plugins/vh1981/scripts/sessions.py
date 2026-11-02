@@ -173,6 +173,20 @@ def pane_gone(rec):
     return r.returncode == 0 and t["pane"] not in r.stdout.decode().split()
 
 
+def shutting_down():
+    """True while the host stops, when a pane can vanish before its tmux server does."""
+    systemd = os.path.isdir("/run/systemd/system")
+    try:
+        r = subprocess.run(["systemctl", "is-system-running"], capture_output=True, timeout=2)
+    except subprocess.TimeoutExpired:
+        return systemd
+    except (OSError, subprocess.SubprocessError):
+        return False
+    state = r.stdout.decode(errors="replace").strip()
+    # The bus can already be down late in a shutdown; then systemctl cannot name the state.
+    return state == "stopping" or (systemd and state in ("", "unknown"))
+
+
 def text_of(content):
     if isinstance(content, str):
         return content
@@ -405,7 +419,7 @@ def hook():
     if event == "SessionEnd":
         if not rec:
             return
-        if p.get("reason") in EXPLICIT_END or pane_gone(rec):
+        if (p.get("reason") in EXPLICIT_END or pane_gone(rec)) and not shutting_down():
             try:
                 os.remove(path)
             except OSError:
