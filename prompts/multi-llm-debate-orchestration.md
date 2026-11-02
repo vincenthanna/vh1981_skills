@@ -27,40 +27,75 @@
 
 ## 1. 디렉토리 구조 (작업 시작 시 생성)
 
-```
-.debate/
-├── 00_setup.md                       # 작업 정의 + 의제 추출 결과
-├── 01_target_snapshot.md             # 토론 시작 시점의 대상 문서 스냅샷 (rollback용)
-├── round-0-proposals/                # 각 LLM의 독립 1차 제안
-│   ├── claude.md
-│   ├── codex.md
-│   └── gemini.md
-├── round-1-critiques/                # cross-model devil's advocate
-│   ├── claude_critiques_codex.md
-│   ├── claude_critiques_gemini.md
-│   ├── codex_critiques_claude.md
-│   ├── codex_critiques_gemini.md
-│   ├── gemini_critiques_claude.md
-│   └── gemini_critiques_codex.md
-├── round-2-revisions/                # 각자 critique을 받고 수정
-│   ├── claude_revised.md
-│   ├── codex_revised.md
-│   └── gemini_revised.md
-├── round-3-domain/                   # 도메인 specialist 병렬 review
-│   ├── architect_<llm>.md
-│   ├── pedagogy_<llm>.md
-│   ├── evidence_<llm>.md
-│   └── risk_<llm>.md
-├── round-4-synthesis/                # synthesizer + judge
-│   ├── synthesis.md
-│   ├── judge_decisions.md
-│   └── juror_panel.md                # 선택
-├── round-5-implementation/           # 변경 적용 + final check
-│   ├── change_set.md
-│   ├── target_after.md               # 수정된 결과물
-│   ├── diff.patch
-│   └── final_consistency.md
-└── audit.jsonl                       # 모든 round의 메타데이터 append-only log
+```mermaid
+flowchart LR
+  classDef dir fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+  classDef file fill:#ffffff,stroke:#9ca3af,color:#111827
+  n1[".debate/"]:::dir
+  n2("00_setup.md<br/>작업 정의 + 의제 추출 결과"):::file
+  n1 --> n2
+  n3("01_target_snapshot.md<br/>토론 시작 시점의 대상 문서 스냅샷 (rollback용)"):::file
+  n1 --> n3
+  n4["round-0-proposals/<br/>각 LLM의 독립 1차 제안"]:::dir
+  n1 --> n4
+  n5("claude.md"):::file
+  n4 --> n5
+  n6("codex.md"):::file
+  n4 --> n6
+  n7("gemini.md"):::file
+  n4 --> n7
+  n8["round-1-critiques/<br/>cross-model devil's advocate"]:::dir
+  n1 --> n8
+  n9("claude_critiques_codex.md"):::file
+  n8 --> n9
+  n10("claude_critiques_gemini.md"):::file
+  n8 --> n10
+  n11("codex_critiques_claude.md"):::file
+  n8 --> n11
+  n12("codex_critiques_gemini.md"):::file
+  n8 --> n12
+  n13("gemini_critiques_claude.md"):::file
+  n8 --> n13
+  n14("gemini_critiques_codex.md"):::file
+  n8 --> n14
+  n15["round-2-revisions/<br/>각자 critique을 받고 수정"]:::dir
+  n1 --> n15
+  n16("claude_revised.md"):::file
+  n15 --> n16
+  n17("codex_revised.md"):::file
+  n15 --> n17
+  n18("gemini_revised.md"):::file
+  n15 --> n18
+  n19["round-3-domain/<br/>도메인 specialist 병렬 review"]:::dir
+  n1 --> n19
+  n20("architect_#lt;llm#gt;.md"):::file
+  n19 --> n20
+  n21("pedagogy_#lt;llm#gt;.md"):::file
+  n19 --> n21
+  n22("evidence_#lt;llm#gt;.md"):::file
+  n19 --> n22
+  n23("risk_#lt;llm#gt;.md"):::file
+  n19 --> n23
+  n24["round-4-synthesis/<br/>synthesizer + judge"]:::dir
+  n1 --> n24
+  n25("synthesis.md"):::file
+  n24 --> n25
+  n26("judge_decisions.md"):::file
+  n24 --> n26
+  n27("juror_panel.md<br/>선택"):::file
+  n24 --> n27
+  n28["round-5-implementation/<br/>변경 적용 + final check"]:::dir
+  n1 --> n28
+  n29("change_set.md"):::file
+  n28 --> n29
+  n30("target_after.md<br/>수정된 결과물"):::file
+  n28 --> n30
+  n31("diff.patch"):::file
+  n28 --> n31
+  n32("final_consistency.md"):::file
+  n28 --> n32
+  n33("audit.jsonl<br/>모든 round의 메타데이터 append-only log"):::file
+  n1 --> n33
 ```
 
 ---

@@ -45,15 +45,28 @@ Managing Plugins:
 
 Plugin Structure
 각 plugin은 표준 구조를 따른다:
-plugin-name/
-├── .claude-plugin/
-│   └── plugin.json      # Plugin metadata (required)
-├── .mcp.json            # MCP server configuration (optional)
-├── commands/            # Slash commands (optional)
-│   └── my-command.md    # Command definition file
-├── agents/              # Agent definitions (optional)
-├── skills/              # Skill definitions (optional)
-└── README.md            # Documentation
+```mermaid
+flowchart LR
+  classDef dir fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+  classDef file fill:#ffffff,stroke:#9ca3af,color:#111827
+  n1["plugin-name/"]:::dir
+  n2[".claude-plugin/"]:::dir
+  n1 --> n2
+  n3("plugin.json<br/>Plugin metadata (required)"):::file
+  n2 --> n3
+  n4(".mcp.json<br/>MCP server configuration (optional)"):::file
+  n1 --> n4
+  n5["commands/<br/>Slash commands (optional)"]:::dir
+  n1 --> n5
+  n6("my-command.md<br/>Command definition file"):::file
+  n5 --> n6
+  n7["agents/<br/>Agent definitions (optional)"]:::dir
+  n1 --> n7
+  n8["skills/<br/>Skill definitions (optional)"]:::dir
+  n1 --> n8
+  n9("README.md<br/>Documentation"):::file
+  n1 --> n9
+```
 
 The plugin.json File
 plugin.json 파일이 유일한 필수 파일이다. plugin에 관한 metadata가 들어 있다:

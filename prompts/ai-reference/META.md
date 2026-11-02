@@ -174,26 +174,47 @@ License
 
 ### 4.1 번호 접두사
 
-```
-anthropic_repos/
-├── README.md                          # 루트: 전체 목차 (한국어)
-├── CLAUDE.md                          # Claude Code 컨텍스트
-├── META.md                            # 이 문서
-├── 01_SDK/                            # 번호 접두사로 논리적 순서 부여
-│   ├── README.md                      # 카테고리 README
-│   ├── anthropic-sdk-python.md        # 개별 저장소 문서
-│   ├── anthropic-sdk-typescript.md
-│   └── ...
-├── 02_Product/
-│   ├── README.md
-│   ├── claude-code.md
-│   └── ...
-├── 03_Tutorial/
-├── 04_Research/
-├── 05_Integration/
-├── 06_Plugin/
-├── 07_Vertical/
-└── 08_Safety/
+```mermaid
+flowchart LR
+  classDef dir fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+  classDef file fill:#ffffff,stroke:#9ca3af,color:#111827
+  n1["anthropic_repos/"]:::dir
+  n2("README.md<br/>루트: 전체 목차 (한국어)"):::file
+  n1 --> n2
+  n3("CLAUDE.md<br/>Claude Code 컨텍스트"):::file
+  n1 --> n3
+  n4("META.md<br/>이 문서"):::file
+  n1 --> n4
+  n5["01_SDK/<br/>번호 접두사로 논리적 순서 부여"]:::dir
+  n1 --> n5
+  n6("README.md<br/>카테고리 README"):::file
+  n5 --> n6
+  n7("anthropic-sdk-python.md<br/>개별 저장소 문서"):::file
+  n5 --> n7
+  n8("anthropic-sdk-typescript.md"):::file
+  n5 --> n8
+  n9("..."):::file
+  n5 --> n9
+  n10["02_Product/"]:::dir
+  n1 --> n10
+  n11("README.md"):::file
+  n10 --> n11
+  n12("claude-code.md"):::file
+  n10 --> n12
+  n13("..."):::file
+  n10 --> n13
+  n14["03_Tutorial/"]:::dir
+  n1 --> n14
+  n15["04_Research/"]:::dir
+  n1 --> n15
+  n16["05_Integration/"]:::dir
+  n1 --> n16
+  n17["06_Plugin/"]:::dir
+  n1 --> n17
+  n18["07_Vertical/"]:::dir
+  n1 --> n18
+  n19["08_Safety/"]:::dir
+  n1 --> n19
 ```
 
 ### 4.2 번호 체계의 의미

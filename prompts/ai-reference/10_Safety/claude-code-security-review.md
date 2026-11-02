@@ -103,15 +103,28 @@ results-file
 
 How It Works
 Architecture
-claudecode/
-├── github_action_audit.py  # Main audit script for GitHub Actions
-├── prompts.py              # Security audit prompt templates
-├── findings_filter.py      # False positive filtering logic
-├── claude_api_client.py    # Claude API client for false positive filtering
-├── json_parser.py          # Robust JSON parsing utilities
-├── requirements.txt        # Python dependencies
-├── test_*.py               # Test suites
-└── evals/                  # Eval tooling to test CC on arbitrary PRs
+```mermaid
+flowchart LR
+  classDef dir fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+  classDef file fill:#ffffff,stroke:#9ca3af,color:#111827
+  n1["claudecode/"]:::dir
+  n2("github_action_audit.py<br/>Main audit script for GitHub Actions"):::file
+  n1 --> n2
+  n3("prompts.py<br/>Security audit prompt templates"):::file
+  n1 --> n3
+  n4("findings_filter.py<br/>False positive filtering logic"):::file
+  n1 --> n4
+  n5("claude_api_client.py<br/>Claude API client for false positive filtering"):::file
+  n1 --> n5
+  n6("json_parser.py<br/>Robust JSON parsing utilities"):::file
+  n1 --> n6
+  n7("requirements.txt<br/>Python dependencies"):::file
+  n1 --> n7
+  n8("test_*.py<br/>Test suites"):::file
+  n1 --> n8
+  n9["evals/<br/>Eval tooling to test CC on arbitrary PRs"]:::dir
+  n1 --> n9
+```
 
 Workflow
 

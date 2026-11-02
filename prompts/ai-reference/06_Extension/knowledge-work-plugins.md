@@ -69,11 +69,20 @@ claude plugin install sales@knowledge-work-plugins
 설치되면 plugin이 자동으로 활성화된다. Skill은 관련 시점에 발동하며, slash command는 세션에서 바로 사용할 수 있다 (예: /sales:call-prep, /data:write-query).
 How Plugins Work
 모든 plugin은 동일한 구조를 따른다:
-plugin-name/
-├── .claude-plugin/plugin.json   # Manifest
-├── .mcp.json                    # Tool connections
-├── commands/                    # Slash commands you invoke explicitly
-└── skills/                      # Domain knowledge Claude draws on automatically
+```mermaid
+flowchart LR
+  classDef dir fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+  classDef file fill:#ffffff,stroke:#9ca3af,color:#111827
+  n1["plugin-name/"]:::dir
+  n2(".claude-plugin/plugin.json<br/>Manifest"):::file
+  n1 --> n2
+  n3(".mcp.json<br/>Tool connections"):::file
+  n1 --> n3
+  n4["commands/<br/>Slash commands you invoke explicitly"]:::dir
+  n1 --> n4
+  n5["skills/<br/>Domain knowledge Claude draws on automatically"]:::dir
+  n1 --> n5
+```
 
 Skill은 Claude가 유용한 도움을 주기 위해 필요한 도메인 전문 지식, 모범 사례, 단계별 workflow를 인코딩한다. Claude는 관련 시점에 자동으로 이를 끌어와 사용한다.
 Command는 사용자가 명시적으로 트리거하는 동작이다 (예: /finance:reconciliation, /product-management:write-spec).
