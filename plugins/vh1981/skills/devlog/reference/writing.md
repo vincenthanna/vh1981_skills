@@ -106,6 +106,7 @@ Match output length to investigation depth — but there is **no hard line-count
 
 General style and visuals are not restated here: document structure and sentences follow `${CLAUDE_PLUGIN_ROOT}/guidelines/doc-style.md`, plain technical style and what to draw follow `${CLAUDE_PLUGIN_ROOT}/guidelines/output-principles.md`. The rules below are devlog-specific.
 
+- **Self-contained Summary**: the `Summary` is read by people who know neither the project nor this session. Follow doc-style.md "요약은 그 안에서 완결한다", and before finishing `create` or an `update` that changed a Summary, run `${CLAUDE_PLUGIN_ROOT}/scripts/check-summary.py <doc>` and the cold-read subagent check it describes. Fix and re-check until both pass.
 - **Code references**: Always include `file:line` references so the reader can navigate to source.
 - **Data flow**: draw pipelines and call chains as a mermaid diagram. In prose, write the relation with a verb ("A calls B"), not an arrow. Never draw trees, flows or directory layouts with text characters, in or out of a code block; draw a directory layout as a mermaid tree, and add a table only for per-path detail (`output-principles.md`).
 - **Quantitative over qualitative**: Prefer "32MB per view" over "significant memory usage". Measurements go in tables with their unit and spread (avg, min, max, percentile).

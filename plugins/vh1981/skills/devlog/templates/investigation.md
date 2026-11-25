@@ -11,7 +11,7 @@ Copy the block below. Optional sections are marked — **omit the whole section
 - **Period**: <today> ~ <today>
 
 ## Summary
-<1-3 line summary of the investigation/analysis>
+<3-6 sentences a reader new to this project can follow without the body: background (what is being built or evaluated), problem, what was done, result, next step. Explain every identifier (camera no., run ID, dataset, threshold) inside the summary — doc-style.md "요약은 그 안에서 완결한다".>
 
 ## Scope
 - **Files examined**: <count>

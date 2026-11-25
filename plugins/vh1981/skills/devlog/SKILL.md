@@ -121,9 +121,10 @@ To build it (cheapest source first — do NOT read every doc):
 5. Read `reference/writing.md` (in this skill's directory) if not already read this session — it carries the doc-writing rules and template pointers.
 6. Create investigation doc `01_<topic-slug>.md` in `docs/devlog/<project>/` — read `templates/investigation.md` (in this skill's directory) and follow it.
 7. Create work history `history/01_<topic-slug>.md` — read `templates/history.md` (in this skill's directory) and follow it.
-8. Create `docs/devlog/<project>/README.md` — read `templates/readme.md` (in this skill's directory) and follow it.
-9. **Set active project**: write `<project>` to `docs/devlog/.active` (single line, no trailing newline) — the cross-session resume hint. Subsequent commands resolve the active project per `## Active Project`.
-10. Output confirmation: "Created devlog `<project>` with `README.md`, `01_<topic-slug>.md`, and `history/01_<topic-slug>.md`."
+8. Check each new doc's `Summary` with `${CLAUDE_PLUGIN_ROOT}/scripts/check-summary.py <doc>` and the cold-read subagent check (`reference/writing.md` "Self-contained Summary"); fix until both pass.
+9. Create `docs/devlog/<project>/README.md` — read `templates/readme.md` (in this skill's directory) and follow it.
+10. **Set active project**: write `<project>` to `docs/devlog/.active` (single line, no trailing newline) — the cross-session resume hint. Subsequent commands resolve the active project per `## Active Project`.
+11. Output confirmation: "Created devlog `<project>` with `README.md`, `01_<topic-slug>.md`, and `history/01_<topic-slug>.md`."
 
 ---
 

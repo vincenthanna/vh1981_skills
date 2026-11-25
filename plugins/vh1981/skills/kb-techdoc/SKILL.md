@@ -98,6 +98,7 @@ $KB htmlcheck $KBDIR/reports/techdocs/<파일>.html
 ```
 
 `ok` 가 `true` 가 될 때까지 고친다. 끊긴 앵커, 없는 인용, 쓰지 않은 참고문헌, 이미지, 남은 `{{` 자리표시자, 외부 스크립트, 스크립트 문법 오류가 검사 대상이다. `info.domains` 에는 참고 문헌으로 실은 사이트만 있어야 한다. `$TR/reference/checklist.md` 의 눈으로 보는 항목도 확인한다.
+`htmlcheck` 는 요약 절도 본다. `summary_unexplained_ids` 와 `summary_too_long` 이 나오면 요약을 고친다. KB devlog의 run ID, 카메라 번호, 데이터셋 이름을 요약에 그대로 옮기지 말고 뜻으로 쓴다. 대화 세션에서는 `doc-style.md` "요약은 그 안에서 완결한다"의 맥락 없는 subagent 읽히기도 한다. 무인 실행에서는 subagent를 쓸 수 없으므로, 요약만 다시 읽고 그 절의 질문 1~6에 스스로 답해 막히는 말을 고친다.
 
 ### 7. 기록과 게시
 

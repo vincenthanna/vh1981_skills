@@ -217,6 +217,14 @@ assert_contains "names the ml-training guideline" "guidelines/ml-training.md" "$
 assert_contains "names the shell-pitfalls guideline" "guidelines/shell-pitfalls.md" "$refs"
 assert_contains "names the mcp-connectors guideline" "guidelines/mcp-connectors.md" "$refs"
 assert_contains "names the output-principles guideline" "guidelines/output-principles.md" "$refs"
+# Every vh1981 skill core.md sends work to must ship with the plugin.
+skills=$(printf '%s\n' "$out" | grep -o 'vh1981:[a-z0-9-]*' | sed 's/^vh1981://' | sort -u)
+missing=""
+for s in $skills; do
+  [ -f "$ROOT/plugins/vh1981/skills/$s/SKILL.md" ] || missing="$missing $s"
+done
+assert_eq "every vh1981 skill it names exists" "" "$missing"
+assert_contains "names the state-machines skill" "state-machines" "$skills"
 
 # Large hook output is moved to a file and only a preview reaches the context.
 # Bytes over-count Korean text, so this is stricter than a character limit.
@@ -395,6 +403,23 @@ assert_contains "the LLM summary replaces the plain one, without list markers" "
 kill "$LLMPID" 2>/dev/null; wait "$LLMPID" 2>/dev/null
 
 echo
+echo "# check-summary.py (self-contained summaries)"
+
+CS="$ROOT/plugins/vh1981/scripts/check-summary.py"
+assert_contains "the injected rule names check-summary.py at this install" "$ROOT/plugins/vh1981/guidelines/../scripts/check-summary.py" "$(run_inject "$ROOT/plugins/vh1981")"
+printf '# T\n\n## Summary\n\nr12b ep2 가 cam5 에서 놓친다. 의자 뒤 카메라(cam1)는 괜찮다.\n\n## Scope\n\nr13a 를 봤다.\n' > "$TMP/s.md"
+out=$(python3 "$CS" "$TMP/s.md"; echo "rc=$?")
+assert_contains "flags an unexplained run ID" "설명? r12b" "$out"
+assert_contains "accepts an identifier explained in place" "ok   cam1" "$out"
+assert_not_contains "reads only the summary section" "r13a" "$out"
+assert_contains "fails a summary with unexplained IDs" "rc=1" "$out"
+printf '# T\n\n## 요약\n\n쓰러진 사람 검출 모델을 시험했다. 의자 뒤 카메라에서 많이 놓쳤다. 다음에는 그 자세를 합성 데이터에 넣는다.\n' > "$TMP/s2.md"
+assert_contains "passes a self-contained summary" "rc=0" "$(python3 "$CS" "$TMP/s2.md"; echo "rc=$?")"
+printf '# T\n\nno summary here\n' > "$TMP/s3.md"
+assert_contains "exits 2 when there is no summary" "rc=2" "$(python3 "$CS" "$TMP/s3.md"; echo "rc=$?")"
+assert_contains "--text prints the summary only" "쓰러진 사람" "$(python3 "$CS" "$TMP/s2.md" --text)"
+
+echo
 echo "# draw-tree.py and the text-tree ban"
 
 # The guidelines ban text trees; no doc in the repo's plugins or prompts may break the rule.
@@ -558,6 +583,12 @@ out=$(python3 "$KBPY" htmlcheck "$KBT/t.html"; echo "rc=$?")
 assert_contains "htmlcheck finds a broken anchor" '"gone"' "$out"
 assert_contains "htmlcheck finds an unused reference" '"r2"' "$out"
 assert_contains "htmlcheck fails a bad page" "rc=1" "$out"
+printf '<h2 id="q1"><span class="n">01</span>한 장 요약</h2><p>r12b ep2 가 cam5 에서 놓친다. 의자 뒤 카메라(cam1)는 괜찮다.</p><h2 id="q2">본문</h2><p>r13a</p>' > "$KBT/s.html"
+out=$(python3 "$KBPY" htmlcheck "$KBT/s.html"; echo "rc=$?")
+assert_contains "htmlcheck flags a run ID the summary leaves unexplained" '"r12b"' "$out"
+assert_not_contains "htmlcheck accepts an identifier explained in place" '"cam1"' "$out"
+assert_not_contains "htmlcheck looks only at the summary section" '"r13a"' "$out"
+assert_contains "htmlcheck fails a summary with unexplained IDs" "rc=1" "$out"
 mkdir -p "$KBT/kb/reports/techdocs"; printf '<title>TD</title>' > "$KBT/kb/reports/techdocs/repos__repo__proj.html"
 out=$(python3 -c "import sys;sys.path.insert(0,'$ROOT/plugins/vh1981/skills/techreport/scripts');import serve_devlog as s;from pathlib import Path;print(list(s.scan(Path('$KBT/kb')))[:3])")
 assert_contains "KB index lists tech docs first among projects" "['Tech docs', " "$out"

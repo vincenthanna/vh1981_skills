@@ -47,6 +47,8 @@ git clone git@github.com:vincenthanna/vh1981_skills.git ~/repos/vh1981_skills
 
 `api-documenter`, `backend-architect`, `bash-pro`, `cloud-architect`, `code-reviewer`, `data-engineer`, `database-architect`, `database-optimizer`, `debugger`, `deployment-engineer`, `docs-architect`, `error-detective`, `fastapi-pro`, `frontend-developer`, `kubernetes-architect`, `observability-engineer`, `performance-engineer`, `python-pro`, `security-auditor`, `test-automator`, `typescript-pro`
 
+`debugger`, `code-reviewer`, `performance-engineer`, `test-automator` 는 상태 필드를 쓰는 코드를 다룰 때 vh1981 의 [state-machines](#state-machines) 점검을 함께 합니다.
+
 포함된 slash command:
 
 `/analyze`, `/bug-fix`, `/build_prompt`, `/fsd`, `/improve-prompt`, `/pr-audit`, `/search-prompt`, `/verify`, `/write-report`
@@ -232,6 +234,22 @@ tmux 나 서버가 죽은 뒤 그 repo 디렉터리에서 claude 를 새로 띄�
 "세션 복구해", "tmux 창 다시 띄워" 처럼 말해도 됩니다. 이 머신 세션이 없고 다른 머신 세션만 있으면 그 머신 것을
 여기서 이어 갈지 묻습니다.
 
+### state-machines
+
+상태를 바꾸는 규칙이 여러 함수에 흩어져 생긴 암시적 상태 머신을 찾아 전환 표와 mermaid 상태도로 그리고,
+결제 전 배송 같은 의도하지 않은 전환, 동시 쓰기, 막힌 상태를 `file:line` 근거와 재현으로 확인합니다.
+출처는 "Find all the implicit state machines in my app." 프롬프트를 소개한 영상이며, 정리한 내용은 `reference/source.md` 에 있습니다.
+
+부르지 않아도 걸리게 세 곳에 연결했습니다.
+
+| 연결 | 걸리는 때 |
+|---|---|
+| [기본 가이드라인](#기본-가이드라인--모든-세션에-적용되는-규칙) `core.md` | 상태 필드를 쓰는 코드를 디버깅·최적화·검증·리뷰·리팩터할 때. 쓰는 곳을 먼저 세고, 둘 이상이면 전환 표를 만듭니다 |
+| prompts-pack 에이전트 `debugger`, `code-reviewer`, `performance-engineer`, `test-automator` | 각 에이전트의 "암시적 상태 머신 점검" 절. 스킬을 쓸 수 있으면 스킬을 부르고, 없으면 최소 절차를 따릅니다 |
+| prompts-pack 명령 `/bug-fix`, `/verify`, `/pr-audit` | 원인 분석, 검증 항목 만들기, PR 감사 단계 |
+
+자동으로 불릴 때는 쓰는 곳을 세는 빠른 점검만 하고, 쓰는 곳이 한 곳이면 한 줄로 끝냅니다. 직접 부를 때는 `/state-machines` 나 "이 모듈의 암시적 상태 머신 찾아 줘"라고 하면 됩니다.
+
 ### techreport
 
 조사·측정 결과를 그 분야를 모르는 사람도 혼자 읽을 수 있는 단일 HTML 기술 보고서로 만들고, 주제별 색인 웹서버에 올립니다.
@@ -297,6 +315,7 @@ NFS 가 느려진 날 실제로 이렇게 규칙 없이 시작한 세션이 있�
 | `plugins/vh1981/scripts/kb-checkin.sh` | 세션 시작 때 백그라운드로 KB에 checkin 하는 SessionStart hook (`VH1981_KB_CHECKIN=0` 으로 끔) |
 | `plugins/vh1981/scripts/prompt-hook.py` | UserPromptSubmit·PreCompact hook. 주입이 빠진 세션에 규칙을 다시 넣고, prompt 를 기록합니다 |
 | `plugins/vh1981/scripts/sessions.py` | SessionStart·UserPromptSubmit·Stop·SessionEnd hook. repo 의 `.claude/sessions.md` 에 세션 목록을 남기고, `restore` 로 tmux 창을 되살립니다 |
+| `plugins/vh1981/scripts/check-summary.py` | 문서의 요약 절을 뽑아 문장 수와, 요약 안에서 뜻을 쓰지 않은 식별자(cam5, r12b 같은 것)를 보여 줍니다. `--text` 로 뽑은 요약은 맥락 없는 subagent 에게 읽혀 이해되는지 확인합니다(`doc-style.md` "요약은 그 안에서 완결한다") |
 | `plugins/vh1981/scripts/draw-tree.py` | 경로 목록을 받아 상자와 연결선으로 그린 트리 이미지(PNG·SVG)를 만듭니다. 텍스트 트리 대신 터미널과 채팅에서 씁니다 |
 
 `core.md` 는 매 세션 컨텍스트를 차지하므로 짧게 유지합니다. hook 출력이 크면 파일로 빠지고 미리보기만
@@ -479,6 +498,7 @@ flowchart LR
   vs --> s3("kb-checkin.sh"):::file
   vs --> s4("sessions.py"):::file
   vs --> s5("draw-tree.py"):::file
+  vs --> s8("check-summary.py"):::file
   vs --> s6("statusline.sh"):::file
   vs --> s7("check-statusline.sh"):::file
 
@@ -491,6 +511,7 @@ flowchart LR
   sk --> k7["humanizer/"]:::dir
   sk --> k8["md-to-html/"]:::dir
   sk --> k9["md-tidy/"]:::dir
+  sk --> k11["state-machines/"]:::dir
   sk --> k10["worklog/, prjdocs/"]:::dir
 
   pl --> pp["prompts-pack/"]:::dir
@@ -523,6 +544,7 @@ flowchart LR
 | `plugins/vh1981/scripts/inject-guidelines.sh`, `prompt-hook.py` | `core.md` 주입과 주입 표식, 누락 시 재주입과 prompt 기록 |
 | `plugins/vh1981/scripts/kb-checkin.sh`, `sessions.py` | 세션 시작 때 KB checkin, repo 별 세션 목록과 tmux 창 복구 |
 | `plugins/vh1981/scripts/draw-tree.py` | 경로 목록으로 트리 이미지 만들기 |
+| `plugins/vh1981/scripts/check-summary.py` | 요약이 그 안에서 완결되는지 기계 점검 |
 | `plugins/vh1981/scripts/statusline.sh`, `check-statusline.sh` | devlog 상태줄(정본)과 자동 복구 |
 | `plugins/vh1981/skills/` | 스킬마다 디렉터리 하나. `worklog`, `prjdocs` 는 devlog 로 대체된 옛 스킬 |
 | `plugins/prompts-pack/` | agents(debugger, code-reviewer, ...), commands(/bug-fix, /pr-audit, ...), lib |

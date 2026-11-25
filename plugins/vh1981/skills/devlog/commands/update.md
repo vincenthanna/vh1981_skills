@@ -90,6 +90,8 @@ the collision. Never guess from memory.
       - Create new file — read `templates/investigation.md` (in this skill's directory) and follow it.
       - Do NOT modify existing files unless correcting outdated information.
 
+   f. **Summary check**: for every investigation doc whose `Summary` was written or changed, run `${CLAUDE_PLUGIN_ROOT}/scripts/check-summary.py <doc>` and the cold-read subagent check (`reference/writing.md` "Self-contained Summary"). Fix the Summary until both pass. When the new findings change the conclusion, rewrite the Summary rather than appending a sentence.
+
 4. **Part 2 — Work History** (`docs/devlog/<project>/history/`):
 
    This is the ONLY place `update` touches `history/`. It reads just the single

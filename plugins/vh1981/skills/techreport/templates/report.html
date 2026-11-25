@@ -50,6 +50,7 @@ hr{border:0;border-top:1px solid var(--line);margin:46px 0}
 .box.ok{border-left-color:var(--green)}
 .box.note{border-left-color:var(--amber)}
 .box.plain{border-left-color:var(--violet)}
+.box.read{font-size:17px;line-height:1.7}               /* 그래프 읽는 법: 본문보다 크게 */
 .box .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
   color:var(--mut);display:block;margin-bottom:4px}
 .box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
@@ -289,6 +290,19 @@ html:not(.js) .steps .nav{display:none}
     </div>
     <figcaption>{{표식이 어디서 느려지는지, 값이 어디서 바뀌는지}}</figcaption>
   </figure>
+
+  ⑦ 그래프 읽는 법과 묶음 띠 — 계열이 둘 이상이거나 값에 부호가 있으면 읽는 법을 그래프 위에 둔다.
+     묶음 띠는 막대보다 먼저 그려 뒤에 깔리게 하고, 하위 구분은 점선으로 긋는다.
+
+  <div class="box read"><span class="lbl">그래프 읽는 법</span>
+    <p>{{막대가 무엇인지}} · {{0의 뜻}} · {{색의 뜻}} · {{잘못 읽기 쉬운 점}}</p></div>
+  <figure><svg viewBox="0 0 820 260" role="img" aria-label="{{설명}}">
+    <rect x="60" y="20" width="240" height="220" fill="currentColor" opacity=".06"/>
+    <text x="70" y="38" fill="currentColor" font-size="13">{{묶음 이름}}</text>
+    <line x1="180" y1="50" x2="180" y2="240" stroke="currentColor" opacity=".3" stroke-dasharray="4 4"/>
+    ... 막대 ...
+  </svg><figcaption>{{무엇을 보라는 건지}}</figcaption></figure>
+
 -->
 
 <figure>

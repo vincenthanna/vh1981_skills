@@ -8,8 +8,8 @@
   "plugins": [
     {
       "name": "vh1981",
-      "description": "vh1981's productivity skills — devlog / worklog / prjdocs / md-to-html / md-tidy / humanizer / techreport / kb / kb-report / kb-techdoc / sessions for session work logs, project investigation docs, markdown-to-HTML export, conservative markdown whitespace/syntax cleanup, de-AI polishing of outgoing Slack/PR/email text, standalone HTML technical reports served by topic, a cross-repo devlog knowledge base reachable locally or over ssh, cron-built daily/weekly work logs, tech docs generated from it with verified references, and restoring the Claude sessions of a repo's tmux windows, plus default guidelines injected into every session",
-      "version": "1.18.1",
+      "description": "vh1981's productivity skills — devlog / worklog / prjdocs / md-to-html / md-tidy / humanizer / techreport / kb / kb-report / kb-techdoc / sessions / state-machines for session work logs, project investigation docs, markdown-to-HTML export, conservative markdown whitespace/syntax cleanup, de-AI polishing of outgoing Slack/PR/email text, standalone HTML technical reports served by topic, a cross-repo devlog knowledge base reachable locally or over ssh, cron-built daily/weekly work logs, tech docs generated from it with verified references, restoring the Claude sessions of a repo's tmux windows, and mapping implicit state machines when debugging, optimizing or verifying state-changing code, plus default guidelines injected into every session",
+      "version": "1.19.0",
       "author": {
         "name": "vh1981"
       },
@@ -19,7 +19,7 @@
     {
       "name": "prompts-pack",
       "description": "Curated agents and slash commands (debugger, code-reviewer, bug-fix, pr-audit, ...) for Claude Code",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "author": {
         "name": "vh1981"
       },

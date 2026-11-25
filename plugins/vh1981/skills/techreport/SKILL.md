@@ -81,6 +81,10 @@ docs/devlog/<project>/NN_<topic>.html    # 기존 조사 문서 NN_<topic>.md �
 
 내용별로 어떤 형태를 쓸지(데이터 흐름은 흐름 애니메이션, 구조는 도식, 차이는 막대, 추세는 꺾은선, 분포, 기전, 전후 비교, 비율은 표이고 원형 차트는 쓰지 않음)는 `output-principles.md` 의 "시각 자료를 기본으로" 표가 정본이다. 이 절은 그것을 HTML에서 구현하는 규칙만 다룬다.
 HTML에서만 더하는 것은 두 가지다. 처리 흐름 도식은 문제 지점만 붉은 테두리로 표시한다. 추세 그래프에는 기준선(무작위, 기준값)을 점선으로 함께 깐다.
+그래프를 떼어 봐도 읽히게 하는 규칙(읽는 법, 계열과 본문 맞추기, 묶음 띠, 교차 검증 값)도 `output-principles.md` 가 정본이다. HTML에서는 이렇게 구현한다.
+
+- 그래프 읽는 법은 그 `<figure>` 바로 위의 `<div class="box read">` 에 둔다. 템플릿 부품 ⑦을 쓴다.
+- 묶음 띠는 막대보다 먼저 그린 `<rect fill="currentColor" opacity=".06">` 로 깔고, 묶음 이름을 띠 위쪽에 적는다. 하위 구분선은 `stroke="currentColor"` 에 `opacity=".3"` 인 점선으로 긋는다.
 
 ### 규칙
 
@@ -226,6 +230,7 @@ node --check <(python3 -c "import re;print(re.search(r'<script>(.*?)</script>',o
 6. 논문을 §5 절차로 검증하고 인용을 단다.
 7. 검증 기록 절을 쓴다. **재현 실패를 반드시 포함한다.**
 8. §7 검사를 돌린다.
+9. 01 한 장 요약을 `scripts/check-summary.py report.html` 과 맥락 없는 subagent 읽히기로 확인한다(`doc-style.md` "요약은 그 안에서 완결한다"). 00장이 있어도 01장은 따로 읽혀야 한다.
 9. `scripts/serve_devlog.sh docs/devlog` 로 서버를 띄우고(§6) 보고서 주소를 알려준다. 서버 PID·로그·중지 방법을 함께 적는다.
    보고서 주소는 색인 페이지의 `/d/<project>/<stem>` 이다.
 

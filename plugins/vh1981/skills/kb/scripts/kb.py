@@ -1477,10 +1477,21 @@ def cmd_htmlcheck(a):
     }
     info = {"domains": doms, "glossary_links": len(re.findall(r'class="t" href="#g-', h)),
             "glossary_entries": h.count('<dt id="g-'), "figures": len(re.findall(r"<svg", h)), "bytes": len(h.encode())}
+    # Summary readable on its own (doc-style "요약은 그 안에서 완결한다"); the same
+    # check as scripts/check-summary.py, inlined because this file is copied alone.
+    m = re.search(r'(?is)<h([1-3])[^>]*>((?:(?!</h\1>).)*?(?:요약|summary)(?:(?!</h\1>).)*)</h\1>(.*?)(?=<h[1-3][\s>]|$)', h)
+    if m:
+        body = re.sub(r"\s+", " ", re.sub(r"(?is)<(script|style|svg)\b.*?</\1>|<[^>]+>", " ", m.group(3))).strip()
+        info["summary_sentences"] = len([s for s in re.split(r"(?<=[.!?])\s+", body) if len(s) > 3])
+        problems["summary_unexplained_ids"] = sorted({t.group(0) for t in re.finditer(r"[A-Za-z][A-Za-z0-9_.+-]*\d[A-Za-z0-9_.+-]*", body)
+                                                      if body[t.end():t.end() + 1] != "("
+                                                      and body[:t.start()].rstrip()[-1:] != "("})
+        if info["summary_sentences"] > 6:
+            problems["summary_too_long"] = info["summary_sentences"]
     js = "\n".join(re.findall(r"<script>(.*?)</script>", h, re.S))
     node = shutil.which("node")
     if js and node:
-        tmp = a.file + ".check.js"
+        tmp = os.path.abspath(a.file) + ".check.js"
         write_atomic(tmp, js)
         r = subprocess.run([node, "--check", tmp], capture_output=True, text=True)
         os.remove(tmp)
