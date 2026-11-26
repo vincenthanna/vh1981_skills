@@ -32,11 +32,11 @@ kb:
 
 ## Scope
 
-<what this project covers — 1-2 paragraphs>
+<what this project covers, in 1-2 paragraphs>
 
 ## Out of scope
 
-<adjacent work that could be confused with this — link the other devlog project if any>
+<adjacent work that could be confused with this; link the other devlog project if any>
 
 <!-- AUTO-GENERATED -->
 

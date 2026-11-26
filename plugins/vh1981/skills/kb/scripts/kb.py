@@ -1461,6 +1461,7 @@ def cmd_mark(a):
 def cmd_htmlcheck(a):
     """Machine checks for a single-file HTML report (techreport §7), in Python so
     an unattended run needs no extra tools."""
+    import html  # local: only this command needs it
     h = open(a.file, encoding="utf-8").read()
     ids = set(re.findall(r'id="([^"]+)"', h))
     anch = set(re.findall(r'href="#([^"]+)"', h))
@@ -1477,6 +1478,23 @@ def cmd_htmlcheck(a):
     }
     info = {"domains": doms, "glossary_links": len(re.findall(r'class="t" href="#g-', h)),
             "glossary_entries": h.count('<dt id="g-'), "figures": len(re.findall(r"<svg", h)), "bytes": len(h.encode())}
+    # Animation parts (techreport §2.5): anything that runs gets a flow, step or
+    # cumulative figure, or a <figcaption data-noanim> saying why not.
+    live = re.sub(r"(?s)<!--.*?-->", " ", h)
+    info["flow_figures"] = len(re.findall(r'<figure\b[^>]*\bclass="[^"]*\bflow\b', live))
+    info["step_figures"] = len(re.findall(r'<\w+\b[^>]*\bclass="[^"]*\bsteps\b', live))
+    info["build_figures"] = len(re.findall(r'<figure\b[^>]*\bclass="[^"]*\bbuild\b', live))
+    if not (info["flow_figures"] or info["step_figures"] or info["build_figures"]) \
+            and not re.search(r"<figcaption\b[^>]*\bdata-noanim\b", live):
+        problems["no_animation"] = True
+    # Title names the purpose, not a finding (doc-style "제목"); same rule as
+    # scripts/check-summary.py SHOUT_RE, on the h1 text before <br>.
+    t = re.search(r"(?is)<h1[^>]*>(.*?)</h1>", live)
+    if t:
+        title = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.split(r"(?i)<br\s*/?>", t.group(1))[0]))).strip()
+        info["title"] = title
+        if re.search(r"(다|했음|됨|함|임)\.?\s*$|!|\d+(\.\d+)?\s*%|\d+(\.\d+)?\s*배", title):
+            problems["title_shouts"] = title
     # Summary readable on its own (doc-style "요약은 그 안에서 완결한다"); the same
     # check as scripts/check-summary.py, inlined because this file is copied alone.
     m = re.search(r'(?is)<h([1-3])[^>]*>((?:(?!</h\1>).)*?(?:요약|summary)(?:(?!</h\1>).)*)</h\1>(.*?)(?=<h[1-3][\s>]|$)', h)
@@ -1488,6 +1506,15 @@ def cmd_htmlcheck(a):
                                                       and body[:t.start()].rstrip()[-1:] != "("})
         if info["summary_sentences"] > 6:
             problems["summary_too_long"] = info["summary_sentences"]
+        # Short paragraphs: one block (<p>, <li>, <div>, <dd>) holds 1~2 sentences.
+        blocks = re.sub(r"(?i)</(?:p|li|div|dd)\s*>", "\n\n", re.sub(r"(?is)<(script|style|svg)\b.*?</\1>", " ", m.group(3)))
+        dense = []
+        for para in re.split(r"\n\s*\n", re.sub(r"<[^>]+>", " ", blocks)):
+            flat = re.sub(r"\s+", " ", html.unescape(para)).strip()
+            if len([x for x in re.split(r"(?<=[.!?])\s+", flat) if len(x) > 3]) > 2:
+                dense.append(flat[:60])
+        if dense:
+            problems["summary_dense_paragraphs"] = dense
     js = "\n".join(re.findall(r"<script>(.*?)</script>", h, re.S))
     node = shutil.which("node")
     if js and node:

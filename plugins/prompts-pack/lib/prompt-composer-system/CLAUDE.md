@@ -1,8 +1,8 @@
-# prompt-composer-system — 디렉토리 규약
+# prompt-composer-system 디렉토리 규약
 
 > **무엇**: 이 디렉토리의 문서 규약(표준 머리말·§0 metadata·layer 분류)과 prompt-composer-system 프로젝트 컨텍스트 SSOT.
-> **용도**: 이 디렉토리에서 문서를 추가·편집할 때 반드시 먼저 읽고 따른다. CLAUDE.md로 자동 로드됨.
-> **시리즈 위치**: 규약/컨텍스트 SSOT — composer Phase 밖. 자기 자신도 본 규약을 따른다(N1 fix).
+> **용도**: 이 디렉토리에서 문서를 추가·편집할 때 반드시 먼저 읽고 따른다. CLAUDE.md 라서 이 디렉토리에서 작업하면 자동으로 로드된다.
+> **시리즈 위치**: 규약/컨텍스트 SSOT. composer Phase 밖이며, 자기 자신도 본 규약을 따른다(N1 fix).
 
 ---
 
@@ -20,7 +20,7 @@
 > **용도**: 언제·누가·왜 쓰는가 (1줄)
 > **시리즈 위치**: composer Phase N에서 호출 / 진입점(entry) / 독립
 >
-> (선택) 산출물·출처·참고 영향·Changelog 등 보조 정보는 빈 `>` 줄 뒤에 이어 둔다.
+> (선택) 산출물·출처·참고 영향 등 보조 정보는 빈 `>` 줄 뒤에 이어 둔다.
 
 ---
 ```
@@ -29,7 +29,7 @@
 
 - **무엇 / 용도 / 시리즈 위치** 3필드는 필수. 순서·라벨을 그대로 쓴다.
 - 각 필드는 가급적 1줄. 길어지면 보조 줄로 내린다.
-- 보조 정보(산출물, 출처, 참고 영향, Changelog 등)는 3필드 **아래**에 빈 `>` 줄로 구분해 유지한다. 기존 보조 정보는 지우지 않는다.
+- 보조 정보(산출물, 출처, 참고 영향 등)는 3필드 **아래**에 빈 `>` 줄로 구분해 둔다. 보조 정보도 현재 상태만 적고, 무효가 된 내용은 지운다. 변경 이력(Changelog)은 머리말에 쌓지 않는다. 이력은 git log 가 담당한다.
 - 머리말 블록 다음에는 `---` 구분선을 둔다.
 - `trigger.md`처럼 통째로 복사해 쓰는 prompt 파일도 머리말을 붙이되, "아래 구분선부터가 복사 본문"임을 명시한다.
 
@@ -42,7 +42,7 @@
 
 ---
 
-# Prompt Composer System — 프로젝트 컨텍스트 (요약)
+# Prompt Composer System 프로젝트 컨텍스트
 
 > 전체 설계 인계 문서는 claude.ai 진행분 기준. 아래는 이 디렉토리에서 작업할 때 반드시 지켜야 할 핵심만 간추린 것. (v1.2, 2026-05-19)
 
@@ -54,7 +54,7 @@ Rough request를 받아 prompt component library의 컴포넌트들을 골라 �
 
 이 시스템이 *정상* 동작하기 위한 불변식. 어기면 system guarantee가 깨짐.
 
-1. **Compose / Execute / Evaluate 세션 분리** — prompt 생성(Phase 1-5)과 실행(Phase 6)은 **반드시 다른 conversation**에서. 위반 시 ① self-eval bias(점수 1-2점 부풀림) ② context contamination(fresh-start 가정 붕괴 → role priming 무효) ③ tool 환경 불일치(simulation 전락). smoke test 예외만 같은 세션 허용하되 production 사용 금지. → `trigger-prompts.md` A-2(compose) / C-6(execute) / C-7(evaluate).
+1. **Compose 세션 분리** — prompt 생성(Phase 1-5)과 실행(Phase 6)·평가(Phase 7)는 **반드시 다른 conversation**에서. Execute 와 Evaluate 는 같은 conversation 이어도 된다(fresh conversation 이 더 정확). 위반 시 ① self-eval bias(점수 1-2점 부풀림) ② context contamination(fresh-start 가정 붕괴 → role priming 무효) ③ tool 환경 불일치(simulation 전락). smoke test 예외만 같은 세션 허용하되 production 사용 금지. → `trigger-prompts.md` A-2(compose) / C-6(execute) / C-7(evaluate).
 2. **G1 (Intake gate) 면제 불가** — Phase 1 종료 시 A-E 5필수 필드 충족 + Purpose 단일 goal(compound 분리) + Success Criteria 측정 가능, 셋 다 우회 금지. 면제하면 garbage routing 직결.
 3. **컴포넌트 발췌만 인용, 전체 복사 금지** — 조합 prompt에 component 본문 전체 복사 금지, `§-숫자` ref로만 발췌. (토큰 비용 + anchoring 방지 + 무관 룰 오염 방지)
 4. **레이어 분리 유지** — 컴포넌트는 3축 중 하나로 명시 분류: ① 조합 인프라(5개) ② 분석 컨텐츠(2개: multi-agent-template, agent-role-dictionary) ③ domain content(rfc-writing / experiment-design / code-review-rubric / autonomous-optimization-loop / speckit-spec-generation 등 도메인 특화). 다른 layer를 섞지 말 것 — 분석 룰(evidence tagging, reversibility 등)은 기존 2개에 유지. 같은 layer 안에서 *상호 배타* 표시된 component(예: rfc-writing-template ↔ speckit-spec-generation)는 동시 활성 금지. 각 component §0 metadata의 `layer` 필드와 router §1.1 정의가 SSOT.
@@ -68,13 +68,14 @@ Rough request를 받아 prompt component library의 컴포넌트들을 골라 �
 
 ## v1.2 default flow
 
-```
-[Conversation 1: Compose]  A-2 (compose-only auto) → composed prompt artifact (.composed.md) **필수 저장**
-        ↓ 저장 완료
-[Conversation 2: Execute]  fresh context + 필요 tool → C-6 + artifact → task result (.result.md)
-        ↓
-[Conversation 3: Evaluate] (또는 Conv 2 이어서) C-7 + spec.E + result → 5축 점수 + 개선 권고
-        ↓ iteration 필요 시: 점수 낮은 축 → 수정할 component 결정 → Conv 1 재실행
+Compose 는 반드시 따로 연 conversation 에서 하고, composed prompt 를 저장한 뒤에만 Execute 로 넘어간다. Evaluate 는 Execute conversation 을 이어 써도 된다.
+
+```mermaid
+flowchart TD
+  c1["Conversation 1: Compose<br/>A-2 compose-only auto"] -->|".specs/&lt;task-id&gt;.composed.md 필수 저장"| c2["Conversation 2: Execute<br/>fresh context + 필요 tool, C-6 + artifact"]
+  c2 -->|".result.md 저장"| c3["Evaluate (Conversation 3 또는 2 이어서)<br/>C-7 + spec.E + result"]
+  c3 --> out["5축 점수 + 개선 권고"]
+  out -->|"iteration 필요 시: 점수 낮은 축의 component 수정"| c1
 ```
 
 - A-2 = compose-only auto (default), A-3 = full-auto smoke test (warning, production 금지)

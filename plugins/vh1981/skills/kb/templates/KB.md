@@ -1,24 +1,24 @@
 # devlog knowledge base
 
-이 디렉토리는 여러 repo와 머신의 devlog를 모은 knowledge base(KB)다. 주 독자는 Claude 같은 AI이고, 사람은 Claude Code의 `/kb` 명령으로 접근한다.
+이 디렉토리는 여러 repo와 머신의 devlog를 모은 knowledge base(KB)다. 주 독자는 Claude 같은 AI이고, 사람은 Claude Code의 `vh1981:kb` 스킬로 접근한다.
 무엇이 있는지는 `INDEX.md`, 지금 진행 중인 일은 `NOW.md` 에서 본다. 둘 다 `kb.py` 가 업로드할 때마다 다시 만든다.
 문서를 쓰고 고치는 곳은 각 checkout의 `docs/devlog/` 이고, 이 KB는 그 사본이다. KB 안의 사본을 손으로 고치지 않는다.
 이 디렉토리의 위치는 바뀔 수 있다. 프로젝트 ID는 KB 안 상대경로라서 KB를 옮겨도 그대로다. 옮긴 뒤에는 각 머신에서 `kb.py init <새 위치>` 를 한다.
 
 ## 구조
 
-```
-KB.md                         이 파일. 사람이 관리한다
-INDEX.md                      프로젝트당 한 줄 색인과 출처 목록 (생성물)
-NOW.md                        진행 중, 열린 Critical/High, 갈라진 사본, 멈춘 것 (생성물)
-registry/repos/<repo>.md      repo의 하는 일, 분야, checkout 목록과 접속 방법
-registry/topics/<topic>.md    repo 없는 작업의 같은 정보
-repos/<repo>/<project>/       repo에서 온 devlog 사본
-topics/<topic>/<project>/     repo 없이 만든 devlog 사본
-.kb/manifest/                 파일별 sha256, checkout별 마지막 업로드 판(base) (생성물)
-.kb/catalog.json              INDEX.md의 기계용 사본 (생성물)
-.kb/bin/kb.py                 ssh 접근 시 클라이언트가 복사해 두는 스크립트
-```
+| 경로 | 뜻 | 만드는 쪽 |
+|---|---|---|
+| `KB.md` | 이 파일 | 사람 |
+| `INDEX.md` | 프로젝트당 한 줄 색인과 출처 목록 | `kb.py` |
+| `NOW.md` | 진행 중, 열린 Critical/High, 갈라진 사본, 멈춘 것 | `kb.py` |
+| `registry/repos/<repo>.md` | repo의 하는 일, 분야, checkout 목록과 접속 방법 | `kb.py register` 와 사람 |
+| `registry/topics/<topic>.md` | repo 없는 작업의 같은 정보 | `kb.py register` 와 사람 |
+| `repos/<repo>/<project>/` | repo에서 온 devlog 사본 | `kb.py upload` |
+| `topics/<topic>/<project>/` | repo 없이 만든 devlog 사본 | `kb.py upload` |
+| `.kb/manifest/` | 파일별 sha256, checkout별 마지막 업로드 판(base) | `kb.py` |
+| `.kb/catalog.json` | `INDEX.md` 의 기계용 사본 | `kb.py` |
+| `.kb/bin/kb.py` | ssh 접근 시 클라이언트가 복사해 두는 스크립트 | ssh 클라이언트 |
 
 프로젝트 ID는 KB 안 경로다. 예를 들어 `repos/<repo>/<project>` 다. 문서끼리 참조하거나 답에 출처를 적을 때 이 ID를 쓴다.
 

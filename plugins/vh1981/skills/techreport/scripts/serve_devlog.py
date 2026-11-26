@@ -78,8 +78,8 @@ def _head(p: Path) -> dict:
             title = t
             break
     lede = ''
-    if m := re.search(r'<p[^>]*class="[^"]*\blede\b[^"]*"[^>]*>(.*?)</p>', head, re.S | re.I):
-        lede = _text(m.group(1))
+    if ledes := re.findall(r'<p[^>]*class="[^"]*\blede\b[^"]*"[^>]*>(.*?)</p>', head, re.S | re.I):
+        lede = ' '.join(_text(x) for x in ledes)
     elif m := re.search(r'질문:\s*[“"](.+?)[”"]', _text(head)):
         lede = m.group(1)
     return {'title': title, 'lede': lede[:600]}

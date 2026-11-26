@@ -92,7 +92,7 @@ by name. `update` must never trigger it.
    | duplicated fact | the same `file:line`, metric, or finding stated in 2+ docs | keep one canonical statement; replace the others with a cross-reference |
    | duplicated open item | the same `Remaining / Next` item carried by 2+ docs, often at conflicting priority tags | keep it in the doc that owns the work; cross-reference from the rest, and reconcile the tag |
    | stale open item | a `[Critical]` / `[High]` in `Remaining / Next` that a later doc's `Done`, a later finding, or the current code contradicts | move it to `Done`, or downgrade its tag |
-   | superseded conclusion | an earlier doc's `Conclusion` that a later doc reverses | add a dated supersede note above the affected section — keep the original text |
+   | superseded conclusion | an earlier doc's `Summary` or `Recommendations` (`Conclusion` in older docs) that a later doc reverses | rewrite that section to what is true now, pointing to the later doc, and add a dated `Done` bullet recording the reversal; dated Findings and Progress stay |
    | off-mainstream detail | a mainstream doc carrying an extended write-up of an approach that was NOT adopted — rejected, regressed, deferred, or superseded by a sibling branch — where the detail runs past a few lines or has grown its own subsections, code blocks, or measurement tables | extract to `rejected/NN_<slug>.md`; leave a one-line verdict row behind (see "Extraction" below) |
    | oversized doc | a doc that now trips the split triggers in `reference/writing.md` | split the separable topic off into a new `NN_` file |
    | foldering threshold | 5–6+ investigation docs with 3+ sharing a topic-slug prefix | group those into a `<prefix>/` subtopic folder |
@@ -112,8 +112,9 @@ by name. `update` must never trigger it.
      canonical doc and leaves a cross-reference (path form in
      `reference/writing.md`) where it stood. Dropping a doc outright goes
      through `reorg archive`.
-   - Preserve historical accuracy: a superseded conclusion gets a note, not a
-     rewrite of what was believed at the time.
+   - Superseded conclusions: `Summary` and `Recommendations` say only what is
+     true now; what was believed before survives in the dated `Done` bullet and
+     Findings (`reference/writing.md` "What to keep when editing").
    - `Period` end dates follow the normal rule — any doc edited this run gets
      today's date from the SKILL.md context header.
    - After any approved row that adds, splits, moves, or renumbers a `NN_` file,
@@ -144,7 +145,7 @@ by name. `update` must never trigger it.
 
 5. **Recording**: consolidate writes nothing to `history/`. Its trace is left in
    place instead — rows that archive a file log to `_archived/_log.md` as usual,
-   supersede notes, cross-references, and `rejected/` extractions are
+   dated `Done` bullets, cross-references, and `rejected/` extractions are
    self-documenting inside the docs, and index changes land through
    `reorg readme`. The run summary goes to the user's output only.
 

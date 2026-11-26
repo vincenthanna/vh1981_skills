@@ -6,9 +6,6 @@
 >
 > ⚠️ **이 파일은 *진단·감사 전용*입니다.** composer의 build 흐름(Phase 1–5)에서 호출하지 마십시오.
 > ⚠️ router catalog / composer 시리즈 목록에 등록하지 마십시오. Skill/Agent로 export하지 마십시오.
->
-> Changelog:
-> - 1.0 (2026-05-26) — composer-system-audit run 1차 산출.
 
 ---
 
@@ -39,7 +36,7 @@
 - 이 repo는 **markdown(prompt/skill)이 주 자산**.
 - composer SSOT: `plugins/prompts-pack/lib/prompt-composer-system/CLAUDE.md`. v1.2 default flow: Conv1 Compose → Conv2 Execute → Conv3 Evaluate.
 - **System Invariants** (CLAUDE.md):
-  ① Compose / Execute / Evaluate 세션 분리 (본 audit은 Conv2 Execute에 해당; 평가 대상 composed prompt를 본 세션에서 *실행*하지 말 것 — 샘플 산출은 *모의 trace*만)
+  ① Compose 세션 분리: Compose 와 Execute·Evaluate 는 다른 conversation (본 audit은 Conv2 Execute에 해당; 평가 대상 composed prompt를 본 세션에서 *실행*하지 말 것 — 샘플 산출은 *모의 trace*만)
   ② G1 면제 불가
   ③ 컴포넌트 발췌만 인용
   ④ 레이어 분리 유지 — 3축 + 본 audit prompt는 4번째 축(거버넌스·메타 진단 도구)
@@ -148,12 +145,12 @@ repo 선정 정책 (매 audit마다 새로 선정 — stale 방지):
 - `plugins/prompts-pack/lib/prompt-composer-system/trigger.md` (인터페이스 변형)
 - `plugins/prompts-pack/lib/prompt-composer-system/component-discovery-{collect,approve,ledger}.md`
 - `plugins/prompts-pack/lib/prompt-composer-system/components/` 7파일
-- repo root `self_upgrade.md` / `self_upgrade-changelog.md` / `README.md`
+- repo root `self_upgrade.md` / `self_upgrade-changelog.md` / `README.md` (vh1981_skills repo checkout 에서만 있음, 플러그인 설치본에는 없음. 없으면 이 항목은 건너뛴다)
 
 ### 5.2 본 audit 누적 보고서 (반복 발견 → BLOCKING 격상 근거)
-- `docs/projects/composer-system-audit/<YYYY-MM-DD>.md` — 매 audit run의 보고서가 날짜별로 저장됨.
+- `docs/devlog/composer-system-audit/<YYYY-MM-DD>.md`: 매 audit run의 보고서를 날짜별로 저장한다. 2026-06-07 까지의 보고서는 옛 위치 `docs/projects/composer-system-audit/` 에 남아 있다(prjdocs 배치는 폐기됨).
 - **반복 발견 판정 규칙**: 동일 발견 ID(예: H1 `layer` 필드 부재)가 이전 보고서에 1회 이상 명시되어 있고 현 run에서도 PASS 못 받으면 **BLOCKING으로 격상**하여 사용자에게 즉시 보고.
-- 누적 확인 명령: `ls docs/projects/composer-system-audit/*.md && grep -l "<발견 ID>" docs/projects/composer-system-audit/*.md`.
+- 누적 확인 명령: `grep -l "<발견 ID>" docs/devlog/composer-system-audit/*.md docs/projects/composer-system-audit/*.md 2>/dev/null`.
 
 ### 5.3 외부 (verify 필수)
 - `gh repo list DeepingSource ...` 또는 WebFetch — *public repo만*. private 발견 시 §3.6 2순위 분기 (metadata-only inference + 사용자 confirm 또는 대체 OSS repo).
@@ -171,7 +168,7 @@ repo 선정 정책 (매 audit마다 새로 선정 — stale 방지):
 | **G2** | 3 mock built-prompt trace + P1-P7+smell 매트릭스 + multi-agent synthesis 1단락 | 보고서 §A.3에 3 row × 13 column 매트릭스 + synthesis 단락 1개 (수동 확인) | test < 3 또는 매트릭스 결손 → 회귀 |
 | **G3** | 본 audit prompt §3.5 5항목(S1-S5) 모두 PASS | §3.5 표의 5 grep 명령 실행 → 5/5 PASS | 1개 실패 → 즉시 회귀 (자동 등록 위험 또는 audit 구조 손상) |
 | **G4** | CLAUDE.md "진단 도구" 카테고리 echo + diff ≤ 5줄 + router §1/§2/§7/composer 시리즈 등록 0건 | `grep -c "audit-composer-system" plugins/prompts-pack/lib/prompt-composer-system/CLAUDE.md` ≥ 1 AND `grep -l "audit-composer-system" plugins/prompts-pack/lib/prompt-composer-system/builder/prompt-component-router.md plugins/prompts-pack/lib/prompt-composer-system/builder/optimized-prompt-composer.md` == 0 hit | 등록 1자라도 발견 시 즉시 abort |
-| **G5** | 8항목 형식(A/B/C/priority/PR 제안/eval/출처/위험) 최종 보고 출력 + 사람 승인 전 mutation 0건 | `git status --short plugins/prompts-pack/lib/prompt-composer-system/ docs/projects/composer-system-audit/` 결과가 read-only 산출만 (audit 보고서 신규 + 디렉토리 mkdir만) | mutation 발생 시 rollback + 사유 보고 |
+| **G5** | 8항목 형식(A/B/C/priority/PR 제안/eval/출처/위험) 최종 보고 출력 + 사람 승인 전 mutation 0건 | `git status --short plugins/prompts-pack/lib/prompt-composer-system/ docs/devlog/composer-system-audit/` 결과가 read-only 산출만 (audit 보고서 신규 + 디렉토리 mkdir만) | mutation 발생 시 rollback + 사유 보고 |
 
 ### 절차 (Step 0-5)
 
@@ -186,7 +183,7 @@ repo 선정 정책 (매 audit마다 새로 선정 — stale 방지):
 
 ## 7. Audit Log 누적
 
-- audit run 결과는 `docs/projects/composer-system-audit/<YYYY-MM-DD>.md`로 누적 저장 (read-only 산출 — 승인 게이트 예외).
+- audit run 결과는 `docs/devlog/composer-system-audit/<YYYY-MM-DD>.md`로 누적 저장한다. read-only 산출이라 승인 게이트의 예외다.
 - 같은 발견이 2회 이상 반복되면 BLOCKING으로 격상하여 사용자에게 즉시 보고 (§5.2 누적 확인 명령 참조).
 - 본 audit prompt 자체의 변경은 `self_upgrade.md` 거버넌스 준수 (1회 1대상 + 사람 승인 + 작은 diff).
 - audit 진행자가 Claude Code 메인 세션이면 `[self-eval 경고]` 부착 + self_upgrade §B4 블라인드 외부 채점 권고.

@@ -61,8 +61,12 @@ subagent의 원본 JSONL transcript는 매우 커서 읽으면 컨텍스트가 �
 ## 외부 LLM CLI: 프롬프트를 파이프로 넘기지 않는다
 
 `cat ctx.txt | gemini -p ...` 처럼 stdin으로 문맥을 넘기면 stdin이 사라져 출력 0바이트로 25분가량 멈춘 사례가 있다.
-프롬프트와 문맥을 한 파일로 합친 뒤 인자로 넘긴다.
+프롬프트와 문맥을 한 파일로 합친 뒤 인자로 넘긴다. codex 도 같은 방식으로 넘긴다.
 
 ```bash
-gemini -p "$(cat combined.txt)" --approval-mode=yolo > out.md 2>&1
+gemini -p "$(cat combined.txt)" > out.md 2>&1
+codex exec --sandbox read-only --output-last-message out.md "$(cat combined.txt)"
 ```
+
+`--approval-mode=yolo` 는 모델이 파일을 쓰거나 명령을 실행해야 할 때만 붙인다. 읽고 답만 하는 호출(리뷰, 토론, 2nd opinion)에는 붙이지 않는다.
+Linux 에서 인자 하나는 128KiB(`MAX_ARG_STRLEN`)를 넘을 수 없고, 넘으면 `Argument list too long` 으로 실행 자체가 실패한다. 문맥이 그보다 크면 파일로 두고 프롬프트에서 그 경로를 읽으라고 지시한다.

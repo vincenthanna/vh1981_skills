@@ -44,13 +44,13 @@ If the argument does not match any command above, treat it as `create <argument>
 5. Create `01_<topic-slug>.md` using this template:
 
 ```markdown
-# <Descriptive Title>
+# <대상> <문서 종류>
 
 - **Branch**: <branch-name>
 - **Period**: <today> ~ <today>
 
 ## Summary
-<1-3 line summary of the investigation/analysis>
+<3~6 sentences in short paragraphs of 1~2 sentences: doc-style.md "요약은 그 안에서 완결한다">
 
 ## Scope
 - **Files examined**: <count>
@@ -60,16 +60,16 @@ If the argument does not match any command above, treat it as `create <argument>
 ## Findings
 
 ### <Finding 1 Title>
-<Analysis content — tables, code references (file:line), data flows>
+<Analysis content: tables, code references (file:line), data flows>
 
 ### <Finding 2 Title>
 <Analysis content>
 
 ## Data Flow
-<If applicable — trace how data moves through the system>
+<If applicable: trace how data moves through the system in a mermaid diagram>
 
 ## Risk Assessment
-<If applicable — risk table with severity, probability, analysis>
+<If applicable: risk table with severity, probability, analysis>
 
 | Risk | Severity | Probability | Analysis |
 |------|----------|-------------|----------|
@@ -77,16 +77,16 @@ If the argument does not match any command above, treat it as `create <argument>
 ## 진행 상태
 
 ### 완료
-<What has been done — code changes, analysis completed, decisions made>
+<What has been done: code changes, analysis completed, decisions made>
 
 ### 미완료 / 다음 단계
-<What remains — prioritized with [Critical], [High], [Medium], [Low] tags>
+<What remains, prioritized with [Critical], [High], [Medium], [Low] tags>
 
-## Conclusion
-<Design intent / problems found / recommendations with priority>
+## Recommendations
+<Next actions in priority order, each with why. The conclusion is already in Summary.>
 
 ## References
-- `<file:line>` — <description>
+- `<file:line>`: <description>
 ```
 
 6. Output confirmation: "Created project doc `<project>` with `01_<topic-slug>.md`. This is now the active project for this session."
@@ -215,10 +215,10 @@ The depth of investigation should match the complexity of the topic and user's r
 
 - **Tables over prose**: Use markdown tables for comparisons, location maps, risk assessments, and metrics.
 - **Code references**: Always include `file:line` references so the reader can navigate to source.
-- **Data flow**: draw pipelines and call chains as a mermaid diagram, or as `A → B → C` inside a code block. In prose, write the relation with a verb.
+- **Data flow**: draw pipelines and call chains as a mermaid diagram, never as arrows or text inside a code block (`output-principles.md` §4). In prose, write the relation with a verb.
 - **Quantitative over qualitative**: Prefer "32MB per view" over "significant memory usage".
-- **Conclusions must be actionable**: End with prioritized recommendations, not just observations.
-- **Korean or English**: Match the language the user has been using in the session.
+- **Recommendations**: end with a `Recommendations` section of prioritized actions. It is not a second summary; the conclusion lives in the top Summary (`doc-style.md`).
+- **Language**: new docs are written in Korean. An existing English project may keep English until it is reorganized.
 
 ---
 
@@ -233,4 +233,4 @@ The depth of investigation should match the complexity of the topic and user's r
 - **진행 상태 section is mandatory**: Every file must have `진행 상태` with `완료` and `미완료 / 다음 단계` subsections. Use priority tags: `[Critical]`, `[High]`, `[Medium]`, `[Low]`.
 - **3 mandatory gather steps**: When updating, always perform Step A (code changes), Step B (related docs), Step C (progress tracking) before writing.
 - **Active project is session-scoped**: it does not persist across Claude Code sessions. Users must `select` or `create` at the start of each session.
-- **This skill is read-only for source code**: It investigates and documents but does NOT modify application source code. If code changes are needed, recommend them in the Conclusion section.
+- **This skill is read-only for source code**: It investigates and documents but does NOT modify application source code. If code changes are needed, recommend them in the Recommendations section.

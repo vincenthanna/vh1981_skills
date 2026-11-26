@@ -38,14 +38,15 @@ autowork-share의 autowork 스킬에서 조직 전용 부분(Teleport, Jira, PLU
 
 모든 산출물은 작업마다 하나의 디렉토리에 모은다. `<slug>` 는 작업을 나타내는 짧은 영문 이름이다.
 
-```
-/tmp/autorun/<slug>/
-  STATE.md          # 완료 기준, 진행 상태, 내린 결정, 보류 항목 (계속 갱신)
-  FINDINGS-*.md     # 조사 결과 (subagent가 쓴 것 포함)
-  EVIDENCE-*.md     # 검증 근거: 실행한 명령과 관측값
-  DRAFT-*.md        # 사람이 읽을 글의 초안
-  POST-QUEUE.md     # 보류한 외부 동작과 그 실행 명령
-```
+디렉토리는 `/tmp/autorun/<slug>/` 이고, 그 안에 아래 파일을 둔다.
+
+| 파일 | 뜻 |
+|---|---|
+| `STATE.md` | 완료 기준, 진행 상태, 내린 결정, 보류 항목. 계속 갱신한다 |
+| `FINDINGS-*.md` | 조사 결과. subagent가 쓴 것도 포함한다 |
+| `EVIDENCE-*.md` | 검증 근거. 실행한 명령과 관측값 |
+| `DRAFT-*.md` | 사람이 읽을 글의 초안 |
+| `POST-QUEUE.md` | 보류한 외부 동작과 그 실행 명령 |
 
 `STATE.md` 는 compact나 세션 재개 뒤에 작업을 이어 가는 기준이다. 단계를 넘어갈 때와 결정을 내릴 때마다 갱신한다.
 
@@ -89,9 +90,8 @@ autowork-share의 autowork 스킬에서 조직 전용 부분(Teleport, Jira, PLU
 ### 4단계: 초안과 보고
 목표: 사람이 읽을 글을 초안으로 만들고 결과를 보고한 뒤 멈춘다.
 - 지시서의 보고 대상에 맞춰 `DRAFT-*.md` 를 쓴다. Slack, PR 답글, PR 본문, 메일 같은 외부 게시물은 humanizer 스킬로 다듬는다. 비개발자가 읽는다면 humanizer의 진행 보고 모드를 쓴다.
-- 보낼 명령을 `POST-QUEUE.md` 에 순서대로 적는다. PR 본문은 `--body-file` 로 넘기는 명령으로 적는다.
+- 보낼 명령을 `POST-QUEUE.md` 에 적고 멈추는 절차는 vh1981 core 의 "위험 동작"을 따른다. PR 본문은 `--body-file` 로 넘기는 명령으로 적는다.
 - 최종 보고를 아래 형식으로 출력하고 멈춘다.
-- 사용자가 보내라고 하면 `POST-QUEUE.md` 를 위에서부터 실행하고 각각 반영됐는지 확인한다.
 완료 기준: 최종 보고가 출력됐고 외부 동작은 하나도 실행되지 않았다.
 
 ### 5단계: 회고
@@ -105,7 +105,7 @@ autowork-share의 autowork 스킬에서 조직 전용 부분(Teleport, Jira, PLU
 
 ```
 ## 결과
-<2~3줄: 무엇이 끝났고 무엇이 바뀌었는지>
+<무엇이 끝났고 무엇이 바뀌었는지. 길이와 문단 나눔은 vh1981 doc-style 의 "요약은 그 안에서 완결한다"를 따른다>
 
 ## 초안
 <DRAFT-*.md 원문. 여러 개면 각각>

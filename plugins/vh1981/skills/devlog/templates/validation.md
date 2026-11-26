@@ -8,7 +8,7 @@ Manifest and a Comparison Report.
 For `docs/devlog/<project>/runs/<condition-name>/manifest.md`.
 
 ````markdown
-# Run: <condition-name>
+# <condition-name> 측정 기록
 
 - **Project**: <project>
 - **Condition**: <condition-name>   # same as the folder name; self-describing, immutable
@@ -20,7 +20,7 @@ For `docs/devlog/<project>/runs/<condition-name>/manifest.md`.
 
 ```yaml
 # Free-form: list whatever defines this run's conditions. Keys are
-# experiment-specific — there is NO fixed schema. Keep it parseable so a
+# experiment-specific; there is NO fixed schema. Keep it parseable so a
 # later comparison can check condition equality.
 condition: <name>
 baseline: <what this is compared against, if any>
@@ -33,7 +33,7 @@ baseline: <what this is compared against, if any>
 
 ## Artifacts (paths relative to this directory)
 
-- `metrics.md` — computed KPIs
+- `metrics.md`: computed KPIs
 - <raw data files: CSV, logs, etc.>
 ````
 
@@ -41,13 +41,28 @@ baseline: <what this is compared against, if any>
 
 For `docs/devlog/<project>/comparisons/<title>.md`.
 
+- **Title**: `<대상> <문서 종류>` (doc-style.md "제목"), e.g. `추론 지연 FPS
+  조절 조건 비교 검토`. Condition names go in `Conditions included`, the
+  verdict in the Summary.
+- **Summary**: 3~6 sentences in short paragraphs (doc-style.md "요약은 그 안에서
+  완결한다"). Rewrite it whenever new data changes the conclusion. The
+  Interpretation section is the record of what was thought, when; its entries
+  accumulate and are not deleted (doc-style.md "하지 말 것", devlog exception).
+
 ````markdown
-# <Title> — <condition-a> vs <condition-b> [vs ...]
+# <측정 대상> 조건 비교 검토
 
 - **Project**: <project>
 - **First written**: <yyyy-mm-dd>
 - **Last updated**: <yyyy-mm-dd>
 - **Conditions included**: <canonical run-folder names>
+
+## Summary
+<1~2 sentences: what is compared, and why>
+
+<1~2 sentences: the conclusion under the most recent data>
+
+<1~2 sentences: the next step or the pending decision>
 
 ## Results
 
@@ -56,13 +71,9 @@ For `docs/devlog/<project>/comparisons/<title>.md`.
 
 ## Interpretation (chronological)
 
-### <yyyy-mm-dd> — <cond-a> vs <cond-b>
+### <cond-a> 대 <cond-b> (<yyyy-mm-dd>)
 <interpretation>
 
-### <yyyy-mm-dd> — +<cond-c> added
-*(state explicitly if this supersedes a prior interpretation)*
-
-## Current conclusion
-
-<always the conclusion under the most recent data; the Interpretation section above is the audit trail of what was thought, when>
+### <cond-c> 추가 (<yyyy-mm-dd>)
+<interpretation; state explicitly which earlier interpretation this supersedes>
 ````

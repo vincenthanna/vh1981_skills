@@ -6,7 +6,7 @@
 
 ## 1. 이 문서의 목적
 
-이 저장소는 `github.com/anthropics`의 공개 저장소 37개를 8개 카테고리로 분류하고, 각 저장소를 마크다운 문서로 정리한 **레퍼런스 문서 모음**이다. 코드가 아닌 문서만으로 구성되어 있으며, git 저장소가 아닌 로컬 디렉토리 형태로 관리된다.
+이 디렉토리(`prompts/ai-reference/`)는 `github.com/anthropics`의 공개 저장소를 카테고리별 마크다운 문서로 정리한 **레퍼런스 문서 모음**이다. 처음에는 37개 저장소를 8개 카테고리로 나눈 별도 디렉토리(`anthropic_repos`)였고, 지금은 이 repo 안에서 10개 카테고리로 관리한다. 그중 `07_Agent/` 와 `08_Workflow/` 는 anthropics 저장소가 아니라 직접 만든 서브에이전트와 워크플로 스킬 문서다. 코드가 아닌 문서만으로 구성된다.
 
 이 META.md는 해당 저장소를 구성하기 위해 사용되었을 **원본 지시사항(프롬프트)을 역추론**하여 기록함으로써:
 
@@ -26,23 +26,29 @@
 
 ### 2.2 카테고리 정의
 
-| 번호 | 카테고리 | 설명 | 저장소 수 |
+위 지시사항의 8개 카테고리는 지금 아래 10개 디렉토리로 바뀌었다. 문서 수는 카테고리 `README.md` 를 뺀 `.md` 파일 수다(2026-11-26 `ls` 기준).
+
+| 디렉토리 | 카테고리 | 설명 | 문서 수 |
 |------|----------|------|-----------|
-| 01 | SDK | 언어별 공식 클라이언트 (Python, TypeScript, Go, Java, PHP, Ruby, C#) | 7개 |
-| 02 | Product | 핵심 제품 (Claude Code, Agent SDK) | 3개 |
-| 03 | Tutorial | 학습 자료 (쿡북, 퀵스타트, 코스, 워크숍) | 5개 |
-| 04 | Research | 연구 및 평가 (논문 코드, 데이터셋, eval) | 7개 |
-| 05 | Integration | 통합 및 인프라 (MCP 서버, GitHub Action, DevContainer) | 6개 |
-| 06 | Plugin | 플러그인 및 확장 (Skills, 공식 플러그인, 업종별 플러그인) | 4개 |
-| 07 | Vertical | 산업별 솔루션 (헬스케어, 생명과학) | 2개 |
-| 08 | Safety | 안전 및 정책 (헌법, 보안 리뷰, 모니터링) | 3개 |
+| `01_SDK/` | SDK | Anthropic API를 각 언어에서 사용하기 위한 공식 SDK | 8 |
+| `02_Product/` | Product | Claude Code, Agent SDK 등 Anthropic의 주요 제품 저장소 | 3 |
+| `03_Tutorial/` | Tutorial | 예제 코드, 쿡북, 강좌 등 개발자 온보딩 자료 | 8 |
+| `04_Research/` | Research | Anthropic 연구팀의 논문 코드 및 모델 평가(Eval) 프레임워크 | 8 |
+| `05_Integration/` | Integration | GitHub Actions, MCP 서버, DevContainer 등 외부 시스템 연동 | 6 |
+| `06_Extension/` | Extension | Claude Code 플러그인, Skills 플랫폼, 업무용 확장 모음 (예전 `06_Plugin`) | 4 |
+| `07_Agent/` | Agent | 직접 쓰는 Claude Code 커스텀 서브에이전트를 그룹별로 정리 (anthropics 저장소 아님) | 7 |
+| `08_Workflow/` | Workflow | Claude Code 커스텀 스킬과 개발 프로세스 템플릿 (anthropics 저장소 아님) | 9 |
+| `09_Vertical/` | Vertical | 헬스케어, 생명과학 등 업종 특화 적용 사례 (예전 `07_Vertical`) | 2 |
+| `10_Safety/` | Safety | Claude Constitution, 보안 리뷰, 모니터링 가이드 (예전 `08_Safety`) | 4 |
 
 ### 2.3 생성할 파일 목록
 
-- **루트 `README.md`**: 한국어, 전체 카테고리 목차 테이블
-- **루트 `CLAUDE.md`**: Claude Code용 컨텍스트 파일 (구조 설명, 문서 형식 규칙, 작업별 참조 라우팅)
 - **카테고리별 `README.md`**: 한국어, 이모지 + 카테고리명, 간단한 설명, 저장소 목록 (링크 + GitHub URL)
 - **개별 저장소 `.md` 파일**: 각 GitHub 저장소 내용을 반영한 레퍼런스 문서
+- **`USAGE_GUIDE.md`**: 다른 프로젝트의 Claude Code 세션에서 이 레퍼런스를 참조하는 방법
+- **`META.md`**: 이 문서
+
+원래 지시사항에 있던 루트 `README.md`(전체 목차)와 루트 `CLAUDE.md`(Claude Code 컨텍스트)는 이 디렉토리에 없다. 전체 목차는 위 §2.2 표가 대신한다.
 
 ---
 
@@ -142,7 +148,7 @@ Resources
 License
 ```
 
-#### Plugin 문서 (`06_Plugin/`)
+#### Extension 문서 (`06_Extension/`)
 
 포함할 내용:
 - 플러그인/스킬 시스템 설명
@@ -151,7 +157,19 @@ License
 - 커스텀 스킬 생성 방법 (SKILL.md 형식)
 - 파트너 스킬 정보
 
-#### Vertical 문서 (`07_Vertical/`)
+#### Agent 문서 (`07_Agent/`)
+
+포함할 내용:
+- 서브에이전트 그룹의 역할
+- 그룹에 속한 에이전트 목록과 각자 맡는 일
+
+#### Workflow 문서 (`08_Workflow/`)
+
+포함할 내용:
+- 스킬 또는 프로세스 템플릿의 목적
+- 호출 방법과 단계
+
+#### Vertical 문서 (`09_Vertical/`)
 
 포함할 내용:
 - 산업별 솔루션 개요
@@ -159,7 +177,7 @@ License
 - 사용 가능한 스킬/플러그인 목록
 - 적용 사례
 
-#### Safety 문서 (`08_Safety/`)
+#### Safety 문서 (`10_Safety/`)
 
 포함할 내용:
 - 개요 (헌법, 보안, 모니터링 등의 목적)
@@ -178,57 +196,53 @@ License
 flowchart LR
   classDef dir fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
   classDef file fill:#ffffff,stroke:#9ca3af,color:#111827
-  n1["anthropic_repos/"]:::dir
-  n2("README.md<br/>루트: 전체 목차 (한국어)"):::file
+  n1["prompts/ai-reference/"]:::dir
+  n2("META.md<br/>이 문서"):::file
   n1 --> n2
-  n3("CLAUDE.md<br/>Claude Code 컨텍스트"):::file
+  n3("USAGE_GUIDE.md<br/>다른 프로젝트에서 참조하는 방법"):::file
   n1 --> n3
-  n4("META.md<br/>이 문서"):::file
-  n1 --> n4
   n5["01_SDK/<br/>번호 접두사로 논리적 순서 부여"]:::dir
   n1 --> n5
   n6("README.md<br/>카테고리 README"):::file
   n5 --> n6
   n7("anthropic-sdk-python.md<br/>개별 저장소 문서"):::file
   n5 --> n7
-  n8("anthropic-sdk-typescript.md"):::file
-  n5 --> n8
   n9("..."):::file
   n5 --> n9
   n10["02_Product/"]:::dir
   n1 --> n10
-  n11("README.md"):::file
-  n10 --> n11
-  n12("claude-code.md"):::file
-  n10 --> n12
-  n13("..."):::file
-  n10 --> n13
   n14["03_Tutorial/"]:::dir
   n1 --> n14
   n15["04_Research/"]:::dir
   n1 --> n15
   n16["05_Integration/"]:::dir
   n1 --> n16
-  n17["06_Plugin/"]:::dir
+  n17["06_Extension/"]:::dir
   n1 --> n17
-  n18["07_Vertical/"]:::dir
+  n18["07_Agent/"]:::dir
   n1 --> n18
-  n19["08_Safety/"]:::dir
+  n19["08_Workflow/"]:::dir
   n1 --> n19
+  n20["09_Vertical/"]:::dir
+  n1 --> n20
+  n21["10_Safety/"]:::dir
+  n1 --> n21
 ```
 
 ### 4.2 번호 체계의 의미
 
-번호 접두사(`01_` ~ `08_`)는 **기초에서 전문으로** 향하는 논리적 순서를 나타낸다:
+번호 접두사(`01_` ~ `10_`)는 **기초에서 전문으로** 향하는 논리적 순서를 나타낸다:
 
 1. **SDK** - API 접근의 기초
 2. **Product** - 핵심 제품
 3. **Tutorial** - 학습 자료
 4. **Research** - 연구 및 평가
 5. **Integration** - 외부 시스템 통합
-6. **Plugin** - 확장 기능
-7. **Vertical** - 산업별 특화
-8. **Safety** - 안전 및 거버넌스
+6. **Extension** - 플러그인과 스킬 같은 확장 기능
+7. **Agent** - 커스텀 서브에이전트
+8. **Workflow** - 개발 워크플로 스킬과 템플릿
+9. **Vertical** - 산업별 특화
+10. **Safety** - 안전 및 거버넌스
 
 ### 4.3 파일 명명 규칙
 
@@ -245,14 +259,12 @@ flowchart LR
 
 | 파일 유형 | 언어 | 비고 |
 |-----------|------|------|
-| 루트 `README.md` | 한국어 | 전체 목차, 카테고리 설명 |
-| 루트 `CLAUDE.md` | 한국어 | Claude Code 컨텍스트 |
 | 카테고리 `README.md` | 한국어 | 카테고리 제목(이모지 + 영문), 설명은 한국어 |
 | 개별 저장소 `.md` | 영어 기반 | 원본 저장소 README 내용 반영 |
 
 ### 5.2 번역 상태
 
-- 루트 README, 카테고리 README: **한국어 완료**
+- 카테고리 README: **한국어 완료**
 - 개별 저장소 문서: **영어 기반** (원본 저장소 내용 그대로 또는 요약)
 - 일부 Product 문서(예: `claude-code.md`): **한국어 번역 완료**
 - 나머지 개별 문서: 한국어 번역 진행 중
@@ -270,7 +282,7 @@ flowchart LR
 
 ### 6.1 새 저장소 추가 절차
 
-1. **카테고리 결정**: 저장소의 성격에 맞는 카테고리(01~08) 선택
+1. **카테고리 결정**: 저장소의 성격에 맞는 카테고리(01~10) 선택
 2. **개별 문서 작성**: 해당 카테고리 디렉토리에 `{저장소이름}.md` 파일 생성
    - `---`로 시작
    - 원본 저장소 README에서 핵심 내용 추출
@@ -278,8 +290,7 @@ flowchart LR
 3. **카테고리 README 업데이트**: 저장소 목록에 새 항목 추가
    - 형식: `- [저장소이름](./저장소이름.md) — https://github.com/anthropics/저장소이름`
    - 알파벳 순서 유지
-4. **루트 README 업데이트**: 해당 카테고리의 저장소 수 갱신
-5. **CLAUDE.md 업데이트**: 필요 시 핵심 저장소 테이블, 라우팅 테이블 갱신
+4. **META.md 업데이트**: §2.2 표의 문서 수 갱신
 
 ### 6.2 기존 문서 업데이트 절차
 
@@ -293,36 +304,20 @@ flowchart LR
 1. 기존 카테고리 디렉토리에서 `.md` 파일 이동
 2. 출발 카테고리 README에서 해당 항목 제거
 3. 도착 카테고리 README에 해당 항목 추가
-4. 루트 README의 저장소 수 갱신 (양쪽 카테고리 모두)
-5. CLAUDE.md의 관련 테이블 갱신
+4. META.md §2.2 표의 문서 수 갱신 (양쪽 카테고리 모두)
 
 ### 6.4 새 카테고리 추가 절차
 
-1. 다음 번호의 디렉토리 생성 (예: `09_NewCategory/`)
+1. 다음 번호의 디렉토리 생성 (예: `11_NewCategory/`)
 2. 카테고리 `README.md` 작성 (이모지 + 영문명 + 한국어 설명 + 저장소 목록)
 3. 개별 저장소 문서 작성
-4. 루트 `README.md` 테이블에 새 행 추가
-5. `CLAUDE.md`의 구조, 핵심 저장소 테이블, 라우팅 테이블 모두 갱신
+4. META.md §2.2 표와 §4 의 구조도에 새 카테고리 추가
 
 ---
 
-## 7. CLAUDE.md의 역할 (역추론)
+## 7. 추정 원본 프롬프트 요약
 
-`CLAUDE.md`는 Claude Code가 이 저장소를 효과적으로 활용하기 위한 컨텍스트 파일로, 다음 정보를 포함한다:
-
-- **구조 설명**: 디렉토리 트리와 각 카테고리의 역할
-- **문서 형식 규칙**: YAML frontmatter, 코드 예시 포함 등
-- **핵심 저장소 테이블**: 카테고리별 대표 저장소
-- **작업별 참조 라우팅**: 사용자 질문의 키워드에 따라 어떤 디렉토리/파일을 먼저 읽을지 안내
-- **편집 시 주의사항**: 새 저장소 추가, 번호 접두사, 마크다운 형식 일관성
-
-이 파일을 통해 Claude Code는 사용자의 질문에 적합한 문서를 빠르게 찾아 참조할 수 있다.
-
----
-
-## 8. 추정 원본 프롬프트 요약
-
-위 분석을 종합하면, 이 저장소를 생성하기 위해 사용된 프롬프트는 대략 다음과 같았을 것으로 추정된다:
+위 분석을 종합하면, 처음 저장소를 생성하기 위해 사용된 프롬프트는 대략 다음과 같았을 것으로 추정된다. 8개 카테고리와 루트 `README.md`·`CLAUDE.md` 는 그때의 구성이고, 지금 구성은 §2.2 와 §2.3 에 있다.
 
 ```
 github.com/anthropics 조직의 공개 GitHub 저장소 37개를 분석하여

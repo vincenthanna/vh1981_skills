@@ -12,14 +12,14 @@ SessionStart hook 으로 매 세션 자동 복구합니다. 수동 설치가 필
 정본은 플러그인 안에 있고, repo 루트의 `scripts/statusline.sh` 는 그곳을 가리키는 symlink 입니다.
 `prompts/agents` 가 `plugins/prompts-pack/agents` 를 가리키는 것과 같은 방향입니다.
 
-```
-plugins/vh1981/scripts/statusline.sh        # 정본. 플러그인이 실어 나름
-plugins/vh1981/scripts/check-statusline.sh  # SessionStart 자동 복구
-plugins/vh1981/hooks/hooks.json             # 위 스크립트를 SessionStart 에 등록
-scripts/statusline.sh -> ../plugins/vh1981/scripts/statusline.sh
-scripts/install-statusline.sh               # 수동 설치
-scripts/tests/run.sh                        # 회귀 테스트
-```
+| 경로 | 뜻 |
+|---|---|
+| `plugins/vh1981/scripts/statusline.sh` | 정본. 플러그인이 실어 나른다 |
+| `plugins/vh1981/scripts/check-statusline.sh` | SessionStart 자동 복구 |
+| `plugins/vh1981/hooks/hooks.json` | 위 스크립트를 SessionStart 에 등록한다 |
+| `scripts/statusline.sh` | `../plugins/vh1981/scripts/statusline.sh` 를 가리키는 symlink |
+| `scripts/install-statusline.sh` | 수동 설치 |
+| `scripts/tests/run.sh` | 회귀 테스트 |
 
 ## 자동 복구
 
@@ -33,7 +33,7 @@ scripts/tests/run.sh                        # 회귀 테스트
 고칠 것이 없으면 아무것도 출력하지 않습니다. 무언가 고쳤을 때만 한 줄을 남깁니다.
 
 ```
-vh1981: devlog status line repaired (script+settings). Restart the session to see it.
+vh1981: devlog 상태줄을 고쳤습니다(script+settings). 세션을 다시 시작하면 보입니다.
 ```
 
 `settings.json` 은 임시 파일에 쓴 뒤 rename 하므로, 여러 세션이 동시에 시작해도 반쯤 쓰인 파일이
@@ -173,7 +173,7 @@ orca 설치 스크립트가 `statusLine` 을 자기 것으로 되돌릴 수 있�
 | `📓 -` 로만 나옴 | 마커도 `.active` 도 없음 | 정상. devlog 명령을 실행하면 채워짐 |
 | `📓 ~name` 이 계속 유지됨 | transcript 마커를 못 읽음 | Linux 에서 구버전을 쓰는지 확인 후 재설치 |
 | 상태줄이 두 줄로 깨짐 | 구버전의 `grep -m1 -o` 버그 | 재설치 |
-| 매 세션 "repaired" 가 반복됨 | 다른 도구가 `statusLine` 을 계속 되돌림 | 그 도구의 설치 스크립트를 확인 |
+| 매 세션 "상태줄을 고쳤습니다" 가 반복됨 | 다른 도구가 `statusLine` 을 계속 되돌림 | 그 도구의 설치 스크립트를 확인 |
 
 상태줄을 직접 실행해 확인하는 방법입니다.
 

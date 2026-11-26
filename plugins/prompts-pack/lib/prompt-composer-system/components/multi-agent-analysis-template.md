@@ -450,11 +450,11 @@ description: Codex CLI에 prompt를 전송하고 결과 파일을 받는다(해�
 tools: Bash, Read, Write
 model: sonnet
 ---
-# 핵심 호출 (공통 절차 §3.4 참조):
-cat /tmp/codex_prompt.md | codex exec \
+# 핵심 호출 (공통 절차 §3.4 참조). prompt 는 stdin 파이프가 아니라 인자로 넘긴다(vh1981 shell-pitfalls.md):
+codex exec \
   --sandbox read-only --skip-git-repo-check \
   -c model_reasoning_effort="<reasoning_effort>" \
-  --output-last-message <out_path> -
+  --output-last-message <out_path> "$(cat /tmp/codex_prompt.md)"
 # 가능하면 --ephemeral로 세션 저장 방지 (버전별 옵션 차이).
 ~~~
 
@@ -465,10 +465,10 @@ description: Gemini CLI에 prompt를 전송하고 JSON output을 `.response`로 
 tools: Bash, Read, Write
 model: sonnet
 ---
-# 핵심 호출 (공통 절차 §3.4 참조):
-cat /tmp/gemini_prompt.md | gemini --model "<model>" --output-format json \
-  -p "stdin의 작업 지시를 그대로 수행하라." | jq -r '.response' > <out_path>
-# jq 없으면 §10 setup에서 차단. 모델은 gemini-2.5-pro 권장(긴 context). --yolo 미사용.
+# 핵심 호출 (공통 절차 §3.4 참조). stdin 파이프 금지: 출력 0바이트로 멈춘 사례가 있다(vh1981 shell-pitfalls.md):
+gemini --model "<model>" --output-format json \
+  -p "$(cat /tmp/gemini_prompt.md)" | jq -r '.response' > <out_path>
+# jq 없으면 §10 setup에서 차단. <model> 은 긴 context 모델을 쓰되, 이름은 Gemini CLI 문서로 확인한 최신 모델로 넘긴다. --yolo 미사용.
 ~~~
 
 ### 3.6 LLM 배정 매핑 (domain-specialty + Graceful degradation)
@@ -685,11 +685,11 @@ flowchart LR
 
 > 모든 산출물을 파일로 떨어뜨리면 (a) context 보존, (b) git diff로 분석 변화 추적, (c) 후속 작업의 reference가 가능.
 >
-> **default: `.analysis/` 전체를 commit.** 민감정보는 §5.1의 redacted summary만 보관.
+> **default: commit 하지 않고 commit 명령만 출력한다.** 예: `git add .analysis/<run-id>/ && git commit -m "docs(analysis): <run-id>"`. commit 은 사용자가 요청할 때만 하고, 그 전에 §5.1 의 민감정보 검토를 끝낸다(vh1981 core "위험 동작"). 민감정보는 §5.1의 redacted summary만 보관.
 
 ### 5.1 보안 / 민감정보 처리
 
-자동화된 에이전트가 환경 변수 등을 *수집*하고 그 결과를 *commit*하므로, 일반 git 작업보다 민감정보 유출 위험이 구조적으로 높다.
+자동화된 에이전트가 환경 변수 등을 *수집*하고 그 결과가 나중에 *commit* 될 수 있으므로, 일반 git 작업보다 민감정보 유출 위험이 구조적으로 높다.
 
 **핵심 규칙**: **비밀값, 토큰, credential, 원문 env value, 민감 endpoint를 baseline/topic 산출물에 저장하지 말 것.**
 
@@ -774,7 +774,7 @@ memory: project
 - **저장 허용**: durable pattern (예: "Bash entry point 없는 Python module은 SCAFFOLD 후보일 수 있다").
 - **의무**: 도메인 라벨 (예: `domain: legacy-cleanup`), review cadence (분기별 점검), team 공유 memory면 ownership 명시.
 - **모델 id 기록**: 산출물에 `Analyst model id: <model id at run time>` 메타 필드 의무. alias(`sonnet`) 외에 명시 버전 핀 권장.
-- **동시성 (보수적 정책)**: 병렬로 실행되는 `topic-analyst`는 **stateless로 운영하고 공유 memory에 쓰기 금지**가 기본 정책. 패턴 학습이 필요하면 (a) 분석 시작 시 read-only 스냅샷 또는 (b) 모든 analyst 완료 후 commit 단계에서만 메인이 일괄 저장.
+- **동시성 (보수적 정책)**: 병렬로 실행되는 `topic-analyst`는 **stateless로 운영하고 공유 memory에 쓰기 금지**가 기본 정책. 패턴 학습이 필요하면 (a) 분석 시작 시 read-only 스냅샷 또는 (b) 모든 analyst 완료 후 마무리 단계에서만 메인이 일괄 저장.
 - **명령 구체화 예시**: `@"topic-analyst (agent)" 이번 "<도메인>" 분석에서 발견한 <패턴 이름>을 장기 기억에 durable pattern으로 저장해줘.`
 - **공식 docs 링크**: §11 참고.
 
@@ -887,7 +887,7 @@ domain-specialty의 강점을 조합:
 | **G0: Plan** | 목적, criteria, topic list, taxonomy, scoring convention, guardrail check 모두 명시됨 | plan 재작성 |
 | **G1: Baseline** | 이 분석에 필요한 scope(light/medium/full)의 항목이 모두 evidence-tagged 상태 | baseline 재수집 (범위 조정) |
 | **G2: Per-topic** | 모든 topic 산출물에 (a) findings (b) decision candidates (c) cross-dep (d) open questions+counter-arguments (5.5) 존재. **dispatched topic 수 == 산출 파일 수** (dispatch ledger 확인) | 해당 topic 재분석 / 누락 재-dispatch |
-| **G3: Synthesis** | 모든 권고에 reversibility + confidence + 근거 요약. 점수 차이 임계 미만이면 정성 분석 단락 존재. 산출물 commit 완료. 권고 → 실행 mapping의 trace ID 의무 (예: `synthesis-2026-05-19#R3`). | synthesis 재합성 |
+| **G3: Synthesis** | 모든 권고에 reversibility + confidence + 근거 요약. 점수 차이 임계 미만이면 정성 분석 단락 존재. 산출물 파일 저장 + commit 명령 출력 완료. 권고 → 실행 mapping의 trace ID 의무 (예: `synthesis-2026-05-19#R3`). | synthesis 재합성 |
 | **G3.5: Reviewer 입력 적합** (선택) | synthesis-reviewer가 점검할 산출물에 plan_path 포함 | input contract 보강 |
 | **G4: Review** (선택) | synthesis-reviewer의 ❌ blocking issue 0건 | blocking issue 0 될 때까지 iterate (최대 2회 권장) |
 
@@ -1022,7 +1022,7 @@ T1 제거 (`[REVERSIBLE]`, Medium). PR 분리 — `payments/` 모듈 단독 PR.
 - [ ] `.claude/agents/baseline-collector.md` 배치
 - [ ] (선택) `.claude/agents/synthesis-reviewer.md` 배치
 - [ ] (선택, multi-LLM 사용 시) `.claude/agents/codex-bridge.md` / `gemini-bridge.md` 배치 (§3.4, §3.5)
-- [ ] `.analysis/<run-id>/` 디렉토리 생성, commit 정책 = default commit
+- [ ] `.analysis/<run-id>/` 디렉토리 생성, commit 정책 = 명령만 출력(commit 은 사용자 요청 시)
 - [ ] **공식 docs 대조** — 사용 중인 frontmatter 필드(`memory`, `isolation`, `model`)와 env var(`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`)가 현재 Claude Code 버전에서 지원되는지 검증
 - [ ] worktree 사용 시 동작 검증 (분기 후 worktree 목록 확인)
 - [ ] **Multi-LLM 사용 시 CLI 가용성 검증 (§3.6.2)** — `codex --version`, `gemini --version`, `jq --version` 실행. 실패한 LLM은 그 role에서 fallback LLM(§3.6.1)으로 대체. 결과는 plan에 기록 (예: `[FALLBACK] codex → claude (CLI not available)`).
@@ -1037,7 +1037,7 @@ T1 제거 (`[REVERSIBLE]`, Medium). PR 분리 — `payments/` 모듈 단독 PR.
 
 작업 후:
 
-- [ ] `.analysis/<run-id>/` 산출물 git status clean (== 모두 commit)
+- [ ] `.analysis/<run-id>/` 산출물이 모두 파일로 있고, commit 명령을 사용자에게 출력함
 - [ ] `00_manifest.json` 생성 — 사용된 agent 버전, 최종 topic 목록, baseline commit hash, 각 단계 timestamp, 모든 산출물 경로 기록
 - [ ] **민감정보 grep 통과** — `.analysis/<run-id>/`에 secret/credential 패턴(AWS key regex, JWT, `password=` 등) 0건 확인
 - [ ] Subagent memory에 도메인 패턴 누적 (durable pattern만):
@@ -1112,7 +1112,7 @@ T1 제거 (`[REVERSIBLE]`, Medium). PR 분리 — `payments/` 모듈 단독 PR.
 다음 항목들은 본 template 범위를 넘는 "고급 패턴"으로 분류된다. 기본 워크플로 정착 후 별도 가이드에서 다룰 예정:
 
 - **다단계(hierarchical) 합성 패턴 (N>20)**: 그룹 합성기 → 최종 합성의 map-reduce 구조.
-- **Wave dispatch + dry-run/예산 선언 (large N)**: 50개 단위 wave + 중간 commit, dispatch 전 토큰 예산 추정.
+- **Wave dispatch + dry-run/예산 선언 (large N)**: 50개 단위 wave + 중간 산출물 저장, dispatch 전 토큰 예산 추정.
 - **정형화된 오류 처리 계약**: 일시적 실패 vs 영구 실패 구분, 재시도 정책.
 - **Re-analysis prior 입력 + diff (구조화)**: prior decay 정책, G3.5 게이트, 시간축 diff 분석.
 
@@ -1130,8 +1130,8 @@ T1 제거 (`[REVERSIBLE]`, Medium). PR 분리 — `payments/` 모듈 단독 PR.
   - Permissions: https://code.claude.com/docs/en/permissions
 - 이전 학습 자료: `claude-code-multi-agent-guide.md`
 - 원본 사례 (이 template의 기반): D-Platform Q3 Deep-Analysis 보고서
-- **Multi-LLM 강도 높은 패턴**: `prompts/multi-llm-debate-orchestration.md` — 5-round full debate (Society of Minds / DEBATE strict critic / D3 advocates-judge / Free-MAD anti-conformity). 본 template §3.4-§3.6, §6.8을 확장한 형태.
-- **Agent role 사전**: `prompts/agent-role-dictionary.md` — generic/critical/mediating/process role 카탈로그 + LLM 배정 가이드.
+- **Multi-LLM 강도 높은 패턴**: `prompts/multi-llm-debate-orchestration.md` (vh1981_skills repo checkout 에서만 있음, 플러그인 설치본에는 없음).  5-round full debate (Society of Minds / DEBATE strict critic / D3 advocates-judge / Free-MAD anti-conformity). 본 template §3.4-§3.6, §6.8을 확장한 형태.
+- **Agent role 사전**: 같은 디렉토리의 `agent-role-dictionary.md` (설치본 경로 `${CLAUDE_PLUGIN_ROOT}/lib/prompt-composer-system/components/agent-role-dictionary.md`). generic/critical/mediating/process role 카탈로그 + LLM 배정 가이드.
 - 외부 CLI 문서:
   - Codex CLI exec mode: https://developers.openai.com/codex/noninteractive
   - Gemini CLI headless: https://google-gemini.github.io/gemini-cli/docs/cli/headless.html

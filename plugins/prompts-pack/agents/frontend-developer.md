@@ -146,3 +146,5 @@ React 19+, Next.js 15+, 모던 웹 애플리케이션 개발을 전문으로 하
 - "Create an accessible data table with sorting and filtering"
 - "Implement real-time updates with WebSockets and React Query"
 - "Build a PWA with offline capabilities and push notifications"
+
+주석, 에러 처리 범위는 사용자·프로젝트 규칙(vh1981 core)이 우선한다.

@@ -15,12 +15,12 @@ carries the rules for doc content and structure.
 |--------------------|---------|
 | Code analysis / tracing result (with `file:line` refs) | Investigation doc |
 | Performance / measurement data (tables, metrics) | Investigation doc |
-| Architecture decision + its rationale | Investigation doc — `Conclusion` |
+| Architecture decision + its rationale | Investigation doc: the decision in `Summary`, the rationale in `Findings`, follow-up actions in `Recommendations` |
 | List of changed files + why each changed | History entry — `Changes` |
 | Commands / tests / builds run, problems hit | History entry |
 | Extended detail of an approach that was tried and NOT adopted | Investigation doc while the work is live; `reorg consolidate` later extracts it to `rejected/` and leaves the verdict + reason behind |
 | Future work items | Both — but History keeps only a short pointer to the investigation doc's `Remaining / Next` |
-| Ambiguous / both seem to apply | Default to History as the primary record; the investigation doc references it ("see `history/NN`") |
+| Ambiguous / both seem to apply | Default to History as the primary record; the investigation doc references it ("see `history/NN`"). This table decides where a work output is logged. Choosing the artifact type of a new top-level file (investigation, validation-report, report, external-draft) is a different question with its own default in `reference/layout.md` |
 
 Do not print classification labels to the user — this table is an internal routing rule.
 
@@ -33,7 +33,7 @@ At the step that creates a NEW file, **read the relevant template from this skil
 - **Investigation doc** → `templates/investigation.md` — for `docs/devlog/<project>/NN_<topic>.md`
 - **History entry** → `templates/history.md` — for `docs/devlog/<project>/history/NN_<topic>.md`
 
-**Language**: render section *headers* in the session's language, but keep field *keys* (`Branch`, `Period`, `Summary`) in English for grep-ability across mixed-language devlogs.
+**Language**: render section *headers* in the project language (see "Language" under Output quality rules), but keep field *keys* (`Branch`, `Period`, `Summary`) in English for grep-ability across mixed-language devlogs.
 
 ## One topic per file — split triggers
 
@@ -57,7 +57,7 @@ This single form is what makes `reorg rename`, `reorg cleanup`, and `reorg conso
 
 ## Writing rules
 
-- **Topic slugs**: lowercase, hyphens, descriptive (e.g., `appsrc-scaling-analysis`, not `update-3`). For multi-phase work, slug the outcome/decision, not the journey. Project names follow the same rule — prefer the work's nature (`rtmp-stall-investigation`) over a bare JIRA ticket ID (`pii-2176`); a `<ticket>-<topic>` combination is fine.
+- **Topic slugs**: lowercase, hyphens, descriptive (e.g., `appsrc-scaling-analysis`, not `update-3`). For multi-phase work, slug the outcome/decision, not the journey. The h1 title follows a different rule: it names the doc's purpose as `<대상> <문서 종류>` (doc-style.md "제목") and leaves the outcome to the Summary. Project names follow the same rule — prefer the work's nature (`rtmp-stall-investigation`) over a bare JIRA ticket ID (`pii-2176`); a `<ticket>-<topic>` combination is fine.
 - **Period field**: the first-to-last date this doc was *edited* — not the calendar span of the underlying work. Always update the end date to today when editing, using the resolved `Today` from the context header (never a remembered or guessed date). If the work's calendar span matters, record it separately in the body.
 - **Read before writing**: Always read relevant source code before producing findings. Never guess.
 - **Progress section is mandatory**: Every investigation doc must have a `Progress` section with `Done` and `Remaining / Next` subsections. Use priority tags: `[Critical]`, `[High]`, `[Medium]`, `[Low]`.
@@ -71,8 +71,9 @@ This single form is what makes `reorg rename`, `reorg cleanup`, and `reorg conso
   | history `Changes` / `Decisions` / `Issues & Blockers` bullet | `- 2026-10-05: <change>` |
 
   The date leads the bullet (after the bullet marker) or ends the heading in parentheses — the extractor matches only those positions, so a date mentioned mid-sentence does not count as "work done that day".
-- **Plain technical style and visuals by default** — follow `${CLAUDE_PLUGIN_ROOT}/guidelines/output-principles.md`: one idea per sentence, the same word for the same thing, domain terms and identifiers kept as they are (never drop a fact to make a sentence simpler). Put a mermaid diagram in any doc that describes a flow, structure or dependency, and a table for any comparison or set of measurements. When a trend, distribution or mechanism needs a real chart or animation, produce an HTML report with `vh1981:techreport` and link it from the doc. The user does not have to ask for visuals.
-- **Be conservative with edits** — preserve historical accuracy. Only remove content that is fully obsolete.
+- **Plain technical style and visuals by default**: follow `${CLAUDE_PLUGIN_ROOT}/guidelines/output-principles.md` §3 (style) and §4 (visuals) without being asked.
+- **Things that run** (pipeline, architecture, algorithm, data flow, state change): a markdown doc cannot animate, so draw them as the cumulative mermaid series that output-principles.md §4 describes. When the reader needs the animation or a real chart, make an HTML report with `vh1981:techreport` and link it from the doc.
+- **What to keep when editing**: devlogs are the exception in doc-style.md "하지 말 것". Dated `Progress` entries, dated history bullets and validation interpretations accumulate and are not deleted. `Summary` and `Recommendations` are rewritten so they say only what is true now. Other body text follows the general rule: fix or remove what later work invalidated, and record that as a dated `Done` bullet.
 
 ## Investigation depth levels
 
@@ -106,9 +107,9 @@ Match output length to investigation depth — but there is **no hard line-count
 
 General style and visuals are not restated here: document structure and sentences follow `${CLAUDE_PLUGIN_ROOT}/guidelines/doc-style.md`, plain technical style and what to draw follow `${CLAUDE_PLUGIN_ROOT}/guidelines/output-principles.md`. The rules below are devlog-specific.
 
-- **Self-contained Summary**: the `Summary` is read by people who know neither the project nor this session. Follow doc-style.md "요약은 그 안에서 완결한다", and before finishing `create` or an `update` that changed a Summary, run `${CLAUDE_PLUGIN_ROOT}/scripts/check-summary.py <doc>` and the cold-read subagent check it describes. Fix and re-check until both pass.
+- **Self-contained Summary**: the `Summary` is read by people who know neither the project nor this session. Its length and paragraph form follow doc-style.md "요약은 그 안에서 완결한다". Before finishing `create` or an `update` that changed a Summary, check it with the scope in doc-style.md's check table: an investigation doc gets `${CLAUDE_PLUGIN_ROOT}/scripts/check-summary.py <doc>` and the cold-read subagent check; a history entry gets `check-summary.py` only, and an exit 1 caused only by identifiers may be ignored. Fix and re-check until the required checks pass.
 - **Code references**: Always include `file:line` references so the reader can navigate to source.
-- **Data flow**: draw pipelines and call chains as a mermaid diagram. In prose, write the relation with a verb ("A calls B"), not an arrow. Never draw trees, flows or directory layouts with text characters, in or out of a code block; draw a directory layout as a mermaid tree, and add a table only for per-path detail (`output-principles.md`).
-- **Quantitative over qualitative**: Prefer "32MB per view" over "significant memory usage". Measurements go in tables with their unit and spread (avg, min, max, percentile).
-- **Conclusions must be actionable**: End with prioritized recommendations, not just observations.
-- **Language consistency**: one project, one language — follow the first doc's language (usually the session's). Section header *text* and prose go in the project language; field *keys* (`Branch`, `Period`, `Summary`), priority tags (`[Critical]` …), and code / `file:line` references stay in English. Do not force-migrate existing files to a different language.
+- **Data flow**: draw pipelines and call chains as mermaid diagrams ("Things that run" above). Sentence rules and the ban on text-drawn trees and flows are in doc-style.md and output-principles.md §4.
+- **Measurements**: put them in tables with their unit and spread (avg, min, max, percentile).
+- **Recommendations**: end an investigation doc with a `Recommendations` section that lists the next actions in priority order. It is not a second summary: the conclusion lives in the top `Summary` (doc-style.md "구조").
+- **Language**: a new project is written in Korean (doc-style.md "문장": 설명은 한국어 문장). An existing English project may keep English until it is reorganized; one project still uses one language. Section header *text* and prose go in the project language; field *keys* (`Branch`, `Period`, `Summary`), priority tags (`[Critical]` …), and code / `file:line` references stay in English.

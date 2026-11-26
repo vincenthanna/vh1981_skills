@@ -43,13 +43,13 @@ If the argument does not match any command above, treat it as `create <argument>
 5. Create `01_<topic-slug>.md` using this template:
 
 ```markdown
-# <Descriptive Title>
+# <대상> <문서 종류>
 
 - **Branch**: <branch-name or JIRA tag>
 - **Period**: <today> ~ <today>
 
 ## Summary
-<1-3 line summary of the work>
+<3~6 sentences in short paragraphs of 1~2 sentences: doc-style.md "요약은 그 안에서 완결한다">
 
 ## Changes
 <List of modified files, what changed, and why>
@@ -137,6 +137,6 @@ Worklogs:
 - **Be conservative with edits** — preserve historical accuracy. Only remove content that is completely obsolete.
 - **Topic slugs**: lowercase, hyphens, descriptive (e.g., `rebase-conflict-resolution`, not `update-3`).
 - **Period field**: always update end date to today when editing.
-- **Korean or English**: match the language the user has been using in the session.
+- **Language**: new worklogs are written in Korean. An existing English worklog may keep English until it is reorganized.
 - **No status tracking**: no metadata files, no status fields. Simple numbered markdown files only.
 - **Active worklog is session-scoped**: it does not persist across Claude Code sessions. Users must `select` or `create` at the start of each session.

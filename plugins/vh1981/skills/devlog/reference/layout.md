@@ -30,5 +30,8 @@ full table, read only when reorganizing a project.
 | rejected | `<project>/rejected/NN_<slug>.md` | why an approach was not adopted, and what would reverse that — read on demand, not for context |
 | data | `<project>/<topic>/data/<run>/` | quantitative artifacts; reference, don't inline; gitignore large files |
 
-When the type is ambiguous, default to investigation. Mark external-facing
-drafts explicitly in the slug (e.g. `04_pr-review-response.md`).
+When the artifact type of a new top-level file is ambiguous, default to
+investigation. This is not the question of where a work output is logged
+(investigation doc or history entry): that one defaults to history
+(`reference/writing.md`). Mark external-facing drafts explicitly in the slug
+(e.g. `04_pr-review-response.md`).

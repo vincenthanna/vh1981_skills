@@ -6,7 +6,7 @@
 > **방법론 기반**: Society of Minds (Du et al. 2023) + DEBATE strict critic (Kim et al. ACL 2024) +
 > D3 (advocates-judge-jurors with anonymization) + Free-MAD (anti-conformity).
 >
-> **참고**: 동일 디렉토리의 `agent-role-dictionary.md` (role 정의), 검색한 reference repos
+> **참고**: `prompts/prompt-composer-system/components/agent-role-dictionary.md` (role 정의), 검색한 reference repos
 > (am-will/llm-council, dsifry/metaswarm, kaushikb11/hcom, andyrewlee/awesome-agent-orchestrators).
 
 ---
@@ -126,15 +126,15 @@ reasoning_effort) 입력으로 다음을 수행한다.
    done
    ```
 
-2. Codex CLI를 read-only sandbox + ephemeral로 호출:
+2. Codex CLI를 read-only sandbox + ephemeral로 호출한다. 프롬프트는 stdin 파이프가 아니라 인자로 넘긴다(vh1981 `shell-pitfalls.md` "외부 LLM CLI: 프롬프트를 파이프로 넘기지 않는다"):
    ```
-   cat /tmp/codex_prompt.md | codex exec \
+   codex exec \
      --sandbox read-only \
      --skip-git-repo-check \
      --ephemeral \
      -c model_reasoning_effort="<reasoning_effort>" \
      --output-last-message <out_path> \
-     -
+     "$(cat /tmp/codex_prompt.md)"
    ```
 
 3. exit code 확인. 0이 아니면 stderr 캡처 후 1회 재시도. 두 번째도 실패면
@@ -182,17 +182,17 @@ out_path, model) 입력으로 다음을 수행한다.
    done
    ```
 
-2. Gemini CLI 호출 (JSON output → `.response` 추출):
+2. Gemini CLI 호출 (JSON output 에서 `.response` 추출):
    ```
-   cat /tmp/gemini_prompt.md | gemini \
+   gemini \
      --model "<model>" \
      --output-format json \
-     -p "이전 stdin에 담긴 작업 지시를 수행하라." \
+     -p "$(cat /tmp/gemini_prompt.md)" \
      | jq -r '.response' > <out_path>
    ```
 
-   ⚠️ Gemini는 `-p`만 쓰면 stdin도 받지만 명시적인 instruction이 prompt argument에 있는
-   편이 안정적. stdin 내용을 prompt와 합쳐 작업하도록 instruction을 짧게 둔다.
+   ⚠️ 조립한 prompt 파일을 stdin 으로 파이프하지 않는다. stdin 이 사라져 출력 0바이트로
+   25분가량 멈춘 사례가 있다(vh1981 `shell-pitfalls.md`). `-p` 인자에 파일 내용을 그대로 넣는다.
 
 3. exit code 확인. 실패 시 1회 재시도. 두 번째도 실패면 에러 기록.
 
@@ -208,7 +208,7 @@ out_path, model) 입력으로 다음을 수행한다.
 ## 규칙
 - 답변 해석/요약/편집 금지. 그대로 저장.
 - Tool 사용 허용 안 함 (read-only로 동작하도록 `--yolo` 미사용).
-- 가능하면 `gemini-2.5-pro` 또는 최신 `gemini-3-pro-preview` 사용.
+- 모델 이름은 호출자가 `<model>` 로 넘긴다. 이 문서에 고정하지 않고, 쓸 때마다 Gemini CLI 문서나 `gemini --help` 로 확인한 최신 모델을 쓴다.
 ```
 
 ---
@@ -682,10 +682,12 @@ dispatcher subagent를 호출하여 다음 3 job을 병렬 실행:
     {"llm": "gemini", "role": "proposer",
      "context": ["multi-agent-analysis-template.md"],
      "out": ".debate/round-0-proposals/gemini.md",
-     "model": "gemini-2.5-pro"}
+     "model": "<GEMINI_MODEL>"}
   ]
 }
 ```
+
+`<GEMINI_MODEL>` 에는 실행 시점에 Gemini CLI 문서로 확인한 최신 긴 context 모델 이름을 넣는다.
 
 세 결과가 모두 도착하면 admin이 직접 차이 요약:
 - 어떤 LLM이 어떤 관점에 집중했는가

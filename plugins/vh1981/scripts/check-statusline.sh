@@ -83,5 +83,5 @@ os.replace(tmp, settings)
   fi
 fi
 
-[ -n "$repaired" ] && printf 'vh1981: devlog status line repaired (%s). Restart the session to see it.\n' "$repaired"
+[ -n "$repaired" ] && printf 'vh1981: devlog 상태줄을 고쳤습니다(%s). 세션을 다시 시작하면 보입니다.\n' "$repaired"
 exit 0

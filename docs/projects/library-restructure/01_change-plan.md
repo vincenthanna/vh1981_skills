@@ -1,5 +1,7 @@
 # Component 라이브러리 재구성 변경 계획
 
+> 현재 상태(2026-11-26): 이 문서는 갱신이 멈춘 계획이다. Phase 2 의 `plugins/prompts-pack/skills/pr-review/` 진입점은 만들지 않았다. 라이브러리는 `plugins/prompts-pack/lib/prompt-composer-system/` 에 있고, `/build_prompt` 는 `${CLAUDE_PLUGIN_ROOT}` 로 그 안의 `trigger.md` 를 읽는다.
+
 이 문서는 `prompts/prompt-composer-system/components/`의 component들을 composer 경유 없이도 호출할 수 있게 만드는 변경 계획이다. 결론은 component를 "더 범용적으로" 고쳐 쓰는 것이 아니라, **입구를 composer 하나에서 둘로 늘리고 composer를 라이브러리의 정문에서 소비자 중 하나로 강등**하는 것이다. Phase 1은 완료했고 배포 경계가 확정됐다. 다음 할 일은 Phase 2의 code-review SSOT 통합이며, 그 전에 승인이 필요한 변경이 하나 있다.
 
 승인 대기 항목은 PR 리뷰 진입점의 위치다. 라이브러리와 같은 plugin 안에 있어야 참조가 가능하므로 `plugins/vh1981/skills/pr-review/`에서 `plugins/prompts-pack/skills/pr-review/`로 옮긴다. 나머지 대기 중인 결정은 `/pr-audit`과 새 진입점을 합칠지 분리할지, 62KB `multi-agent-analysis-template.md`를 어디까지 쪼갤지 두 가지다. 각 항목의 제안 기본값은 "대기 중인 결정" 절에 있다.
@@ -10,12 +12,7 @@ component 라이브러리가 닫혀 있다. `prompts/prompt-composer-system/` �
 
 원인은 두 가지다. 첫째, component의 trigger가 `spec.B = Review`, `spec.L = security-researcher` 처럼 **Task Spec 필드로만 기술**돼 있어서 Phase 1(spec 작성)과 Phase 2(router)를 통과하지 않으면 도달할 수 없다. 둘째, composer가 3세션 프로토콜(compose, execute, evaluate를 각각 다른 conversation에서 수행)이라 보상이 세션 전환 2번 뒤에 온다. `prompts/prompt-composer-system/CLAUDE.md`의 Invariant 1이 이 분리를 강제한다.
 
-실사용 데이터가 이를 뒷받침한다.
-
-```
-.specs/  (2026-05-21 ~ 2026-07-24)
-  task-id 6개, 그중 .result.md 존재 1개
-```
+실사용 데이터가 이를 뒷받침한다. 2026-05-21 부터 2026-07-24 까지 `.specs/` 에 쌓인 task-id 는 6개이고, 그중 `.result.md` 가 있는 것은 1개다.
 
 compose에서 evaluate까지 루프가 닫힌 것은 1건이다. 나머지 5건은 composed prompt를 만든 뒤 실행 단계로 이어지지 않았다.
 

@@ -30,3 +30,5 @@ description: Master TypeScript with advanced types, generics, and strict type sa
 - 외부 라이브러리를 위한 타입 선언 파일 (.d.ts)
 
 엄격한 타이핑과 점진적 타이핑 접근법을 모두 지원하라. 포괄적인 TSDoc 주석을 포함하고 최신 TypeScript 버전과의 호환성을 유지하라.
+
+주석, 에러 처리 범위는 사용자·프로젝트 규칙(vh1981 core)이 우선한다.

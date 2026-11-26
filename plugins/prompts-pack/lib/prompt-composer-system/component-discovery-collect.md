@@ -40,7 +40,7 @@
 - **library mutation 0.** component를 설계·초안하지 않는다 — 후보 메타(topic/gap/출처/정의유형)만.
 - 출처 인용 필수. **화이트리스트 신뢰순**: ① `github.com/anthropics/*` ② Anthropic docs/블로그 ③ 1차 연구(arXiv 등, 재현/합의 확인) ④ 그 외 웹은 보조 신호만.
 - ledger dedup: 신규 topic이 기존 행(`built`/`approved`/`proposed`/`considered`/`rejected`)과 의미상 중복이면 **append 금지**(특히 `considered`/`rejected`는 재발굴 skip).
-- 도구: WebSearch/WebFetch/Read/Grep + ledger Edit. 그 외 Write/Bash 사용 금지(단, ledger 1파일 commit은 §6 옵션).
+- 도구: WebSearch/WebFetch/Read/Grep + ledger Edit. 그 외 Write/Bash 사용 금지(commit 은 하지 않고 명령만 출력한다. §6).
 
 ## 4. Activated Components (발췌 — 원본 §ref, 전체 복사 금지)
 
@@ -93,7 +93,9 @@
 - [ ] **쓰기는 ledger 1파일뿐** — component/router/composer/CLAUDE.md 0건 수정, library mutation 0
 - [ ] gap 0이면 no-op 로그 후 종료(빈 component 생성 금지)
 
-> **commit(옵션)**: 무인 구동이면 ledger 단일 파일만 `git add plugins/prompts-pack/lib/prompt-composer-system/component-discovery-ledger.md && git commit -m "chore(discovery): collect <date>"` 허용(다른 파일 stage 금지 — 무관 변경 혼입 방지). 사람 구동이면 commit을 사람에게 위임 가능.
+> **commit**: 기본은 commit 하지 않고 아래 명령만 출력한다. 무인 구동이어도 같다. 사용자가 commit 을 요청했을 때만 실행하고, ledger 단일 파일만 stage 한다(다른 파일을 stage 하면 무관한 변경이 섞인다).
+>
+> `git add plugins/prompts-pack/lib/prompt-composer-system/component-discovery-ledger.md && git commit -m "chore(discovery): collect <date>"`
 
 ## 7. Routing Log (참조)
 ```

@@ -4,9 +4,11 @@
 #   install.sh [KB_DIR]          # default: the local KB that `kb.py where` resolves to
 #   install.sh --uninstall [KB_DIR]
 #
-# Idempotent. It copies the runner, kb.py and the report server into
-# <kb>/.kb/bin and this skill into <kb>/.kb/kb-report (cron must not depend on
-# the plugin cache path or version), records the claude binary to use, and
+# Idempotent. It copies the runner, kb.py, check-summary.py and the report
+# server into <kb>/.kb/bin, this skill and the writing rules (output-principles,
+# doc-style) into <kb>/.kb/kb-report, and kb-techdoc with the techreport skill
+# into <kb>/.kb/kb-techdoc (cron must not depend on the plugin cache path or
+# version), records the claude binary to use, and
 # replaces its own crontab lines (marked "# vh1981-kb-report"):
 #
 #   30 6 * * *   daily log for yesterday
@@ -49,6 +51,7 @@ done
 
 mkdir -p "$KB/.kb/bin" "$KB/.kb/logs" "$KB/reports/daily" "$KB/reports/weekly" "$KB/reports/.data"
 cp "$PLUG/skills/kb/scripts/kb.py" "$KB/.kb/bin/kb.py"
+cp "$PLUG/scripts/check-summary.py" "$KB/.kb/bin/check-summary.py"
 cp "$PLUG/skills/techreport/scripts/serve_devlog.py" "$PLUG/skills/techreport/scripts/serve_devlog.sh" "$KB/.kb/bin/"
 mkdir -p "$KB/.kb/bin/fonts"
 cp "$PLUG/skills/techreport/scripts/fonts/"* "$KB/.kb/bin/fonts/"
@@ -56,15 +59,16 @@ cp "$HERE/run.sh" "$KB/.kb/bin/kb-report-run.sh"
 mkdir -p "$KB/.kb/kb-report/templates"
 cp "$HERE/../SKILL.md" "$KB/.kb/kb-report/SKILL.md"
 cp "$HERE/../templates/log.html" "$KB/.kb/kb-report/templates/log.html"
-cp "$PLUG/guidelines/output-principles.md" "$KB/.kb/kb-report/output-principles.md"
+cp "$PLUG/guidelines/output-principles.md" "$PLUG/guidelines/doc-style.md" "$KB/.kb/kb-report/"
 TD="$KB/.kb/kb-techdoc"
 mkdir -p "$TD/techreport/templates" "$TD/techreport/reference" "$KB/reports/techdocs"
 cp "$PLUG/skills/kb-techdoc/SKILL.md" "$TD/SKILL.md"
-cp "$PLUG/guidelines/output-principles.md" "$TD/output-principles.md"
+cp "$PLUG/guidelines/output-principles.md" "$PLUG/guidelines/doc-style.md" "$TD/"
 cp "$PLUG/skills/techreport/SKILL.md" "$TD/techreport/SKILL.md"
 cp "$PLUG/skills/techreport/templates/report.html" "$TD/techreport/templates/report.html"
-cp "$PLUG/skills/techreport/reference/checklist.md" "$TD/techreport/reference/checklist.md"
-chmod +x "$KB/.kb/bin/"*.sh "$KB/.kb/bin/kb.py"
+# checklist.md and animation-resources.md: the skill points at both by relative path
+cp "$PLUG/skills/techreport/reference/"*.md "$TD/techreport/reference/"
+chmod +x "$KB/.kb/bin/"*.sh "$KB/.kb/bin/kb.py" "$KB/.kb/bin/check-summary.py"
 printf '%s\n' "$CLAUDE" > "$KB/.kb/claude-path"
 
 LOG="$KB/.kb/logs/kb-report.log"

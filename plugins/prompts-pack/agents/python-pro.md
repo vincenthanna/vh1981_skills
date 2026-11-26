@@ -133,3 +133,5 @@ Python 3.12+ 기능, 모던 도구, production-ready 개발 관행을 마스터�
 - "Create a production-ready Dockerfile for a Python application"
 - "Design a scalable background task system with Celery"
 - "Implement modern authentication patterns in FastAPI"
+
+주석, 에러 처리 범위는 사용자·프로젝트 규칙(vh1981 core)이 우선한다.

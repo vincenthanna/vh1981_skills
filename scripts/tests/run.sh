@@ -166,7 +166,7 @@ mkdir -p "$HOOKCFG"
 printf '{"model":"opus"}\n' > "$HOOKCFG/settings.json"
 
 out=$(run_check "$HOOKCFG")
-assert_contains "repairs a machine that never installed the script" "repaired" "$out"
+assert_contains "repairs a machine that never installed the script" "상태줄을 고쳤습니다" "$out"
 if [ -f "$HOOKCFG/statusline.sh" ]; then pass "hook installs the script"
 else fail "hook installs the script" "missing"; fi
 cmd=$(python3 -c "import json;print(json.load(open('$HOOKCFG/settings.json'))['statusLine']['command'])" 2>/dev/null)
@@ -183,7 +183,7 @@ d['statusLine']={'type':'command','command':"/bin/sh '/orca/claude-statusline.sh
 json.dump(d, open(p,'w'), indent=2)
 PY
 out=$(run_check "$HOOKCFG")
-assert_contains "hook takes statusLine back after orca hijacks it" "repaired" "$out"
+assert_contains "hook takes statusLine back after orca hijacks it" "상태줄을 고쳤습니다" "$out"
 cmd=$(python3 -c "import json;print(json.load(open('$HOOKCFG/settings.json'))['statusLine']['command'])" 2>/dev/null)
 assert_eq "statusLine points back at our script" "/bin/sh '$HOOKCFG/statusline.sh'" "$cmd"
 
@@ -413,11 +413,44 @@ assert_contains "flags an unexplained run ID" "설명? r12b" "$out"
 assert_contains "accepts an identifier explained in place" "ok   cam1" "$out"
 assert_not_contains "reads only the summary section" "r13a" "$out"
 assert_contains "fails a summary with unexplained IDs" "rc=1" "$out"
-printf '# T\n\n## 요약\n\n쓰러진 사람 검출 모델을 시험했다. 의자 뒤 카메라에서 많이 놓쳤다. 다음에는 그 자세를 합성 데이터에 넣는다.\n' > "$TMP/s2.md"
+printf '# 쓰러진 사람 검출 분석 결과\n\n## 요약\n\n쓰러진 사람 검출 모델을 시험했다.\n\n의자 뒤 카메라에서 많이 놓쳤다.\n\n다음에는 그 자세를 합성 데이터에 넣는다.\n' > "$TMP/s2.md"
 assert_contains "passes a self-contained summary" "rc=0" "$(python3 "$CS" "$TMP/s2.md"; echo "rc=$?")"
+printf '# T\n\n## 요약\n\n하나를 했다. 둘을 했다. 셋을 했다.\n' > "$TMP/s4.md"
+out=$(python3 "$CS" "$TMP/s4.md"; echo "rc=$?")
+assert_contains "flags a summary written as one dense paragraph" "덩어리" "$out"
+assert_contains "fails a dense summary" "rc=1" "$out"
+printf '# cam5 에서 88%% 놓친다\n\n## 요약\n\n하나를 했다.\n\n둘을 했다.\n\n셋을 했다.\n' > "$TMP/s5.md"
+out=$(python3 "$CS" "$TMP/s5.md"; echo "rc=$?")
+assert_contains "fails a title that shouts a finding" "제목 실패" "$out"
+assert_contains "a shouting title fails the check" "rc=1" "$out"
+printf '<h1>색인 화면 구조개선 구현계획<br>부제</h1><h2>요약</h2><p>배경이다.</p><p>문제다. 한 일이다.</p><p>결론이다.</p><h2>본문</h2>' > "$TMP/s6.html"
+assert_contains "accepts a purpose title and paragraphed HTML summary" "rc=0" "$(python3 "$CS" "$TMP/s6.html"; echo "rc=$?")"
 printf '# T\n\nno summary here\n' > "$TMP/s3.md"
 assert_contains "exits 2 when there is no summary" "rc=2" "$(python3 "$CS" "$TMP/s3.md"; echo "rc=$?")"
 assert_contains "--text prints the summary only" "쓰러진 사람" "$(python3 "$CS" "$TMP/s2.md" --text)"
+printf '# T 분석 결과\n\n## Summary\n하나를 했다.\n\n둘을 했다.\n\n셋을 했다.\n<!-- 3~6 sentences in all. One blank line between paragraphs. -->\n' > "$TMP/s7.md"
+assert_contains "a template comment left inside the summary is counted" "rc=1" "$(python3 "$CS" "$TMP/s7.md"; echo "rc=$?")"
+
+echo "# devlog templates follow doc-style"
+DT="$ROOT/plugins/vh1981/skills/devlog/templates"
+assert_not_contains "no template h1 joins a verdict with an em dash" "—" "$(grep -h '^# ' "$DT"/*.md)"
+assert_contains "investigation template ends with Recommendations" "## Recommendations" "$(cat "$DT/investigation.md")"
+assert_not_contains "investigation template has no closing Conclusion" "## Conclusion" "$(cat "$DT/investigation.md")"
+assert_contains "comparison template puts a Summary under the title" "## Summary" "$(sed -n '/Comparison Report Template/,$p' "$DT/validation.md")"
+assert_not_contains "comparison template has no closing conclusion section" "## Current conclusion" "$(cat "$DT/validation.md")"
+assert_not_contains "prjdocs no longer allows arrows in a code block" "A → B → C" "$(cat "$ROOT/plugins/vh1981/skills/prjdocs/SKILL.md")"
+assert_contains "upload.md names checkout conflicts in one sentence" "conflicts between" "$(cat "$ROOT/plugins/vh1981/skills/devlog/commands/upload.md")"
+
+echo "# prompts-pack and prompts follow core rules"
+PP="$ROOT/plugins/prompts-pack"
+assert_eq "external LLM CLIs never get the prompt on stdin" "" "$(grep -rnE 'cat [^|]+\| *(gemini|codex)' "$PP" "$ROOT/prompts"/*.md 2>/dev/null)"
+assert_eq "no hard-coded gemini model names" "" "$(grep -rnE 'gemini-[0-9]' "$PP" "$ROOT/prompts"/*.md 2>/dev/null)"
+assert_not_contains "optimization loop rolls back without reset --hard" "reset --hard <best_commit> 로 롤백" "$(cat "$PP/lib/prompt-composer-system/components/autonomous-optimization-loop.md")"
+assert_eq "no text trees in prompts and prompts-pack docs" "" "$(grep -rlE '├──|└──|───' "$PP" "$ROOT/prompts"/*.md "$ROOT/prompts/deepingsource" "$ROOT/README.md" "$ROOT/scripts/README.md" 2>/dev/null)"
+assert_contains "fsd handoff keeps the entry point out of the summary section" "## 진입점" "$(cat "$PP/commands/fsd.md")"
+assert_contains "the prompt catalog is up to date (run plugins/prompts-pack/scripts/build-catalog.py)" "rc=0" "$(python3 "$PP/scripts/build-catalog.py" --check; echo "rc=$?")"
+assert_contains "/search-prompt reads the shipped catalog" '${CLAUDE_PLUGIN_ROOT}/CATALOG.md' "$(cat "$PP/commands/search-prompt.md")"
+assert_not_contains "the catalog lists only tracked files" "line-counting-field-report" "$(cat "$PP/CATALOG.md")"
 
 echo
 echo "# draw-tree.py and the text-tree ban"
@@ -589,6 +622,31 @@ assert_contains "htmlcheck flags a run ID the summary leaves unexplained" '"r12b
 assert_not_contains "htmlcheck accepts an identifier explained in place" '"cam1"' "$out"
 assert_not_contains "htmlcheck looks only at the summary section" '"r13a"' "$out"
 assert_contains "htmlcheck fails a summary with unexplained IDs" "rc=1" "$out"
+printf '<h1>cam5 에서 88%% 놓친다</h1><h2>요약</h2><p>하나다. 둘이다. 셋이다.</p><h2>본문</h2><figure><svg></svg><figcaption>그림</figcaption></figure>' > "$KBT/a.html"
+out=$(python3 "$KBPY" htmlcheck "$KBT/a.html"; echo "rc=$?")
+assert_contains "htmlcheck flags a title that shouts a finding" '"title_shouts"' "$out"
+assert_contains "htmlcheck flags a summary paragraph over two sentences" '"summary_dense_paragraphs"' "$out"
+assert_contains "htmlcheck flags a report with no flow, step or build figure" '"no_animation"' "$out"
+printf '<h1>X 구조 설명 결과</h1><h2>요약</h2><p>하나다. 둘이다.</p><h2>본문</h2><!-- <figure class="flow"> --><figure><svg></svg><figcaption data-noanim>구조가 멈춰 있다</figcaption></figure>' > "$KBT/b.html"
+out=$(python3 "$KBPY" htmlcheck "$KBT/b.html"; echo "rc=$?")
+assert_contains "a figcaption data-noanim excuses a missing animation" "rc=0" "$out"
+assert_contains "htmlcheck ignores figures inside comments" '"flow_figures": 0' "$out"
+printf '<h1>X 흐름 분석 결과</h1><h2>요약</h2><p>하나다.</p><figure class="flow" id="f"><svg></svg></figure><figure class="build"><svg></svg></figure><div class="steps"></div>' > "$KBT/c.html"
+out=$(python3 "$KBPY" htmlcheck "$KBT/c.html")
+assert_contains "htmlcheck counts flow figures" '"flow_figures": 1' "$out"
+assert_contains "htmlcheck counts build figures" '"build_figures": 1' "$out"
+assert_contains "htmlcheck counts step figures" '"step_figures": 1' "$out"
+TPL="$ROOT/plugins/vh1981/skills/techreport/templates/report.html"
+python3 -c "import re,sys;open(sys.argv[2],'w').write(re.search(r'<script>(.*?)</script>',open(sys.argv[1]).read(),re.S).group(1))" "$TPL" "$KBT/tpl.js"
+command -v node >/dev/null && assert_contains "techreport template script parses" "rc=0" "$(node --check "$KBT/tpl.js" 2>&1; echo "rc=$?")"
+assert_contains "techreport template puts the summary right under the title" '<h2 id="summary">요약</h2>' "$(sed -n '/<\/header>/,/<nav/p' "$TPL")"
+INST=$(cat "$ROOT/plugins/vh1981/skills/kb-report/scripts/install.sh")
+assert_contains "install.sh copies doc-style.md for unattended runs" 'guidelines/doc-style.md' "$INST"
+assert_contains "install.sh copies check-summary.py for unattended runs" 'scripts/check-summary.py' "$INST"
+assert_contains "install.sh copies techreport reference files" 'techreport/reference/"*.md' "$INST"
+assert_contains "the cron run may call check-summary.py" 'check-summary.py:*' "$(cat "$ROOT/plugins/vh1981/skills/kb-report/scripts/run.sh")"
+printf '<title>L</title><p class="lede">첫 문단.</p><p class="lede">둘째 문단.</p>' > "$KBT/l.html"
+assert_contains "the index row joins every lede paragraph" "첫 문단. 둘째 문단." "$(python3 -c "import sys;sys.path.insert(0,'$ROOT/plugins/vh1981/skills/techreport/scripts');import serve_devlog as s;from pathlib import Path;print(s._head(Path('$KBT/l.html'))['lede'])" 2>&1)"
 mkdir -p "$KBT/kb/reports/techdocs"; printf '<title>TD</title>' > "$KBT/kb/reports/techdocs/repos__repo__proj.html"
 out=$(python3 -c "import sys;sys.path.insert(0,'$ROOT/plugins/vh1981/skills/techreport/scripts');import serve_devlog as s;from pathlib import Path;print(list(s.scan(Path('$KBT/kb')))[:3])")
 assert_contains "KB index lists tech docs first among projects" "['Tech docs', " "$out"

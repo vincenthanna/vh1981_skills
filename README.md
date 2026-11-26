@@ -13,7 +13,7 @@ Claude Code 세션 안에서:
 ```
 /plugin marketplace add git@github.com:vincenthanna/vh1981_skills.git
 /plugin install prompts-pack      # agents + commands 일괄 설치
-/plugin install vh1981            # devlog / worklog / prjdocs skill
+/plugin install vh1981            # devlog, kb, techreport 등 skill (worklog, prjdocs 는 deprecated)
 ```
 
 `prompts-pack` 설치 후:
@@ -53,9 +53,11 @@ git clone git@github.com:vincenthanna/vh1981_skills.git ~/repos/vh1981_skills
 
 `/analyze`, `/bug-fix`, `/build_prompt`, `/fsd`, `/improve-prompt`, `/pr-audit`, `/search-prompt`, `/verify`, `/write-report`
 
+`/search-prompt <검색어>`: plugin 의 `CATALOG.md` 에서 명령, agent, 템플릿, `prompts/` 문서를 설명으로 찾습니다. 프롬프트 파일을 더하거나 설명을 고치면 `python3 plugins/prompts-pack/scripts/build-catalog.py` 로 카탈로그를 다시 만듭니다. 테스트가 카탈로그가 최신인지 확인합니다.
+
 `/build_prompt <요청사항>` — plugin에 포함된 `lib/prompt-composer-system/trigger.md` 본문을 그대로 실행하면서 `<요청사항>`을 `[Rough request]` 아래에 자동으로 붙입니다. 이 repo 안에서는 같은 파일을 `prompts/prompt-composer-system/trigger.md` 심볼릭 링크로도 볼 수 있습니다.
 
-`/fsd <목표>` — Full Self-Development의 계획+인계 절반. 목표를 multi-agent로 조사·계획하고 격리된 git worktree + 자기완결적 handoff 문서를 만들어, 새 세션이 handoff만으로 개발→리뷰→검증→PR을 끝까지 실행할 수 있게 인계합니다 (구현은 하지 않음).
+`/fsd <목표>`: Full Self-Development의 계획+인계 절반. 목표를 multi-agent로 조사·계획하고 격리된 git worktree + 자기완결적 handoff 문서를 만들어, 새 세션이 handoff만으로 개발, 리뷰, 검증을 끝까지 실행할 수 있게 인계합니다. commit 과 PR 은 실행 세션이 사용자 확인을 받은 뒤에 합니다 (fsd 자체는 구현하지 않음).
 
 ### vh1981
 
@@ -86,18 +88,21 @@ git clone git@github.com:vincenthanna/vh1981_skills.git ~/repos/vh1981_skills
 
 **디렉토리 구조:**
 
-```
-docs/devlog/<project>/
-  01_<topic>.md          ← 조사/분석 문서
-  history/
-    01_<topic>.md        ← 작업 기록
-  rejected/
-    01_<topic>.md        ← 채택하지 않은 방법론의 상세 (필요할 때만 읽음)
-  _archived/             ← reorg archive 로 격리된 문서 + _log.md
+```mermaid
+flowchart LR
+  classDef dir fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+  classDef file fill:#ffffff,stroke:#9ca3af,color:#111827
+  p["docs/devlog/&lt;project&gt;/"]:::dir
+  p --> d1("01_&lt;topic&gt;.md<br/>조사/분석 문서"):::file
+  p --> h["history/"]:::dir
+  h --> h1("01_&lt;topic&gt;.md<br/>작업 기록"):::file
+  p --> r["rejected/"]:::dir
+  r --> r1("01_&lt;topic&gt;.md<br/>채택하지 않은 방법론의 상세 (필요할 때만 읽음)"):::file
+  p --> a["_archived/<br/>reorg archive 로 격리된 문서 + _log.md"]:::dir
 ```
 
 조사 문서는 메인스트림 경로만 담고, 폐기·보류된 방법론의 상세는 `rejected/` 로
-빠집니다. 조사 문서에는 한 줄 판정과 그 이유, 그리고 상세 문서 링크만 남습니다 —
+빠집니다. 조사 문서에는 한 줄 판정과 그 이유, 그리고 상세 문서 링크만 남습니다.
 이유까지 빼면 다음 사람이 같은 시도를 반복하므로 이유는 반드시 본문에 남깁니다.
 
 ### worklog (deprecated)
@@ -254,7 +259,9 @@ tmux 나 서버가 죽은 뒤 그 repo 디렉터리에서 claude 를 새로 띄�
 
 조사·측정 결과를 그 분야를 모르는 사람도 혼자 읽을 수 있는 단일 HTML 기술 보고서로 만들고, 주제별 색인 웹서버에 올립니다.
 보고서에는 0장 비유와 그 비유의 한계, 용어집과 마우스 팝업, 인라인 SVG 그림과 설명용 애니메이션, arXiv 로 제목을 확인한 논문 인용,
-재현 실패까지 남기는 검증 기록이 들어갑니다. 외부 이미지와 CDN 은 쓰지 않습니다.
+재현 실패까지 남기는 검증 기록이 들어갑니다. 돌아가는 것(파이프라인, 알고리즘, 데이터 흐름)은 화면에 들어올 때 한 번 재생되는
+흐름 애니메이션으로 보여 주고, 재생이 8초를 넘으면 이전/다음 버튼으로 넘기는 단계 모드로 바꿉니다. 부분이 많으면 한 부분씩
+더해 가는 누적 도식으로 나눕니다. 외부 이미지와 CDN 은 쓰지 않습니다.
 
 | 항목 | 내용 |
 |------|------|
@@ -269,7 +276,7 @@ tmux 나 서버가 죽은 뒤 그 repo 디렉터리에서 claude 를 새로 띄�
 
 ## AI 참조 문서
 
-`docs/ai-reference/` 경로에 AI가 참고할 수 있는 Claude SDK, 튜토리얼, 연구자료 등이 정리되어 있습니다.
+`prompts/ai-reference/` 경로에 AI가 참고할 수 있는 Claude SDK, 튜토리얼, 연구자료 등이 정리되어 있습니다.
 
 | 디렉토리 | 설명 |
 |----------|------|
@@ -315,7 +322,7 @@ NFS 가 느려진 날 실제로 이렇게 규칙 없이 시작한 세션이 있�
 | `plugins/vh1981/scripts/kb-checkin.sh` | 세션 시작 때 백그라운드로 KB에 checkin 하는 SessionStart hook (`VH1981_KB_CHECKIN=0` 으로 끔) |
 | `plugins/vh1981/scripts/prompt-hook.py` | UserPromptSubmit·PreCompact hook. 주입이 빠진 세션에 규칙을 다시 넣고, prompt 를 기록합니다 |
 | `plugins/vh1981/scripts/sessions.py` | SessionStart·UserPromptSubmit·Stop·SessionEnd hook. repo 의 `.claude/sessions.md` 에 세션 목록을 남기고, `restore` 로 tmux 창을 되살립니다 |
-| `plugins/vh1981/scripts/check-summary.py` | 문서의 요약 절을 뽑아 문장 수와, 요약 안에서 뜻을 쓰지 않은 식별자(cam5, r12b 같은 것)를 보여 줍니다. `--text` 로 뽑은 요약은 맥락 없는 subagent 에게 읽혀 이해되는지 확인합니다(`doc-style.md` "요약은 그 안에서 완결한다") |
+| `plugins/vh1981/scripts/check-summary.py` | 문서 제목(h1)이 발견을 외치지 않고 목적을 쓰는지 보고, 요약 절을 뽑아 문장 수, 문단 나눔, 요약 안에서 뜻을 쓰지 않은 식별자(cam5, r12b 같은 것)를 보여 줍니다. `--text` 로 뽑은 요약은 맥락 없는 subagent 에게 읽혀 이해되는지 확인합니다(`doc-style.md` "요약은 그 안에서 완결한다") |
 | `plugins/vh1981/scripts/draw-tree.py` | 경로 목록을 받아 상자와 연결선으로 그린 트리 이미지(PNG·SVG)를 만듭니다. 텍스트 트리 대신 터미널과 채팅에서 씁니다 |
 
 `core.md` 는 매 세션 컨텍스트를 차지하므로 짧게 유지합니다. hook 출력이 크면 파일로 빠지고 미리보기만
@@ -440,17 +447,13 @@ claude --plugin-dir /path/to/vh1981_skills/plugins/prompts-pack
 
 ## 사용법
 
-플러그인 설치 후 스킬을 호출합니다:
+플러그인 설치 후 스킬을 호출합니다. 문서와 작업 기록은 devlog 로 남깁니다. `worklog`, `prjdocs` 는 deprecated 이며 옛 배치를 이미 쓰는 repo 에서만 부릅니다.
 
 ```
-/worklog create my-project
-/worklog list
-/worklog select my-project
-/worklog update
-
-/prjdocs create cloud-mode
-/prjdocs select cloud-mode
-/prjdocs update "source_id 가드 분석"
+/devlog create my-project
+/devlog list
+/devlog select my-project
+/devlog update "source_id 가드 분석"
 ```
 
 ### 유용한 명령어
@@ -544,7 +547,7 @@ flowchart LR
 | `plugins/vh1981/scripts/inject-guidelines.sh`, `prompt-hook.py` | `core.md` 주입과 주입 표식, 누락 시 재주입과 prompt 기록 |
 | `plugins/vh1981/scripts/kb-checkin.sh`, `sessions.py` | 세션 시작 때 KB checkin, repo 별 세션 목록과 tmux 창 복구 |
 | `plugins/vh1981/scripts/draw-tree.py` | 경로 목록으로 트리 이미지 만들기 |
-| `plugins/vh1981/scripts/check-summary.py` | 요약이 그 안에서 완결되는지 기계 점검 |
+| `plugins/vh1981/scripts/check-summary.py` | 제목 형식과 요약이 그 안에서 완결되는지 기계 점검 |
 | `plugins/vh1981/scripts/statusline.sh`, `check-statusline.sh` | devlog 상태줄(정본)과 자동 복구 |
 | `plugins/vh1981/skills/` | 스킬마다 디렉터리 하나. `worklog`, `prjdocs` 는 devlog 로 대체된 옛 스킬 |
 | `plugins/prompts-pack/` | agents(debugger, code-reviewer, ...), commands(/bug-fix, /pr-audit, ...), lib |

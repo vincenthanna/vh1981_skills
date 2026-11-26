@@ -33,13 +33,13 @@ Produces or grows a side-by-side comparison across registered runs.
    `runs/` (tokens without `/`). If none are given, use all conditions under
    `runs/`.
 2. For each condition, read its `manifest.md` + `metrics.md`.
-3. If `comparisons/<title>.md` already exists, **grow it, do not rewrite**: use
-   Edit to add a column or append a Δ row. A conclusion gets a dated suffix when
-   newer data supersedes it — never silently replace it:
-   > **Conclusion (2026-04-29)**: … (data at the time)
-   > **Conclusion (2026-05-06, supersedes above)**: … (updated with cond-c)
-   If the existing table's structure genuinely no longer fits, create it fresh
-   and say so in the output.
+3. If `comparisons/<title>.md` already exists, **grow it**: use Edit to add a
+   column or append a Δ row to `Results`, and append a new dated entry to
+   `Interpretation (chronological)`. Earlier interpretations stay; the new entry
+   says which earlier one it supersedes. Rewrite only the `Summary`, so it holds
+   the conclusion under the newest data and nothing that newer data overturned
+   (`reference/writing.md` "What to keep when editing"). If the existing table's
+   structure genuinely no longer fits, create it fresh and say so in the output.
 4. If new, create `comparisons/<title>.md` — read `templates/validation.md`
    (Comparison Report Template) and follow it.
 5. Cite conditions by their canonical run-folder name, never by ad-hoc letters
@@ -48,8 +48,9 @@ Produces or grows a side-by-side comparison across registered runs.
 ## Supersede chains
 
 When a run or comparison supersedes an earlier doc's conclusion, add to the
-earlier doc's frontmatter: `- **Superseded by**: <repo-relative path>`. Do not
-delete the old doc — it stays as the historical record.
+earlier doc's frontmatter: `- **Superseded by**: <repo-relative path>`, and
+rewrite its `Summary` to say that the conclusion moved and where. Keep its dated
+entries, and never delete the doc (SKILL.md Rules, archive over delete).
 
 ## Layout
 

@@ -3,10 +3,6 @@
 > **무엇**: optimized-prompt-composer 시스템을 실제로 돌리기 위한 entry prompt 모음. *어떻게 시동을 거는가*만 다룬다(component 라이브러리는 별도).
 > **용도**: composer를 step-by-step / compose-only auto / smoke-test 중 하나로 시동하거나, 이미 만든 prompt를 실행·평가할 때 복사해 쓸 입력을 고를 때 참조.
 > **시리즈 위치**: composer 진입점(entry). 라이브러리 component가 아니라 시동 입력.
->
-> **Changelog**:
-> - v1.2 (2026-05-19): Compose / Execute / Evaluate **세션 분리를 invariant로 격상**. mode 재정의: A-2를 compose-only auto로 변경 (default), 기존 full-auto는 A-3 smoke-test로 강등. C-6 (execute-only) 신설.
-> - v1.1 (2026-05-19): 방법 A에 `auto` 모드 추가 — *deprecated*, v1.2의 A-2/A-3로 분리됨.
 
 ---
 
@@ -336,26 +332,22 @@ P1~P5 중 하나라도 실패면 사용 금지 권고. P6~P7은 warning.
 
 연희 님이 일반적으로 따를 흐름:
 
-```
-[conversation 1: Compose session]
-  ↓ A-2 trigger paste
-  ↓ Phase 1-5 자동 진행
-  ↓ artifact를 .specs/<task-id>.composed.md 로 저장 (필수)
-  ↓ composed prompt artifact 출력
+Compose 는 따로 연 conversation 에서 하고, Execute 는 새 conversation 에서 시작한다. Evaluate 는 Compose 와만 분리되면 되므로 Execute conversation 을 이어 써도 된다.
 
-[conversation 2: Execute session]
-  ↓ 새 conversation 시작
-  ↓ C-6 trigger + artifact paste
-  ↓ task 결과 출력
-  ↓ 결과를 .specs/<task-id>.result.md 로 저장
-
-[conversation 3: Evaluate session (또는 conversation 2 이어서)]
-  ↓ C-7 trigger + spec.E + 결과 paste
-  ↓ 5축 점수 + 개선 권고
-
-[iteration 필요 시]
-  ↓ 점수 낮은 축 → 어느 component 수정할지 결정
-  ↓ component 수정 후 conversation 1부터 재실행
+```mermaid
+flowchart TD
+  subgraph conv1["conversation 1: Compose"]
+    a1["A-2 trigger paste"] --> a2["Phase 1-5 자동 진행"] --> a3[".specs/&lt;task-id&gt;.composed.md 저장 (필수)"]
+  end
+  subgraph conv2["conversation 2: Execute (새 conversation)"]
+    b1["C-6 trigger + artifact paste"] --> b2["task 결과 출력"] --> b3[".specs/&lt;task-id&gt;.result.md 저장"]
+  end
+  subgraph conv3["Evaluate (conversation 3, 또는 2 이어서)"]
+    c1["C-7 trigger + spec.E + 결과 paste"] --> c2["5축 점수 + 개선 권고"]
+  end
+  a3 --> b1
+  b3 --> c1
+  c2 -->|"iteration 필요 시: 점수 낮은 축의 component 수정 후"| a1
 ```
 
 ---

@@ -83,14 +83,14 @@ the collision. Never guess from memory.
       - Update the `Period` end date to today.
       - Append new findings to relevant sections. A new Finding heading ends with `(YYYY-MM-DD)`.
       - Update `Progress`: every new Done bullet starts with `YYYY-MM-DD: `, every new Remaining item ends with `(added YYYY-MM-DD)`, and a completed Remaining item moves to Done as a new dated bullet (`reference/writing.md` "Date every entry you add").
-      - Be conservative: only remove content that is fully obsolete.
+      - Dated `Progress` entries accumulate; `Summary` and `Recommendations` are rewritten to what is true now (`reference/writing.md` "What to keep when editing").
 
    e. **If topic is new** (no existing file for this theme):
       - Determine the next sequence number (rule above).
       - Create new file — read `templates/investigation.md` (in this skill's directory) and follow it.
       - Do NOT modify existing files unless correcting outdated information.
 
-   f. **Summary check**: for every investigation doc whose `Summary` was written or changed, run `${CLAUDE_PLUGIN_ROOT}/scripts/check-summary.py <doc>` and the cold-read subagent check (`reference/writing.md` "Self-contained Summary"). Fix the Summary until both pass. When the new findings change the conclusion, rewrite the Summary rather than appending a sentence.
+   f. **Summary check**: for every investigation doc whose title or `Summary` was written or changed, run `${CLAUDE_PLUGIN_ROOT}/scripts/check-summary.py <doc>` and the cold-read subagent check (`reference/writing.md` "Self-contained Summary"). Fix the Summary until both pass. When the new findings change the conclusion, rewrite the Summary and `Recommendations` rather than appending a sentence. History entries get a lighter check in Part 2, step e.
 
 4. **Part 2 — Work History** (`docs/devlog/<project>/history/`):
 
@@ -111,12 +111,18 @@ the collision. Never guess from memory.
       - Update the `Period` end date to today.
       - Append new information to relevant sections (Changes, Decisions, Issues, Next Steps). Each new bullet in Changes / Decisions / Issues starts with `YYYY-MM-DD: `.
       - Remove completed items from Next Steps.
-      - Be conservative: only remove content that is fully obsolete.
+      - Dated Changes / Decisions / Issues bullets accumulate; rewrite the `Summary` to the state now (`reference/writing.md` "What to keep when editing").
 
    d. **If different topic** (work shifted to a new theme):
       - Determine the next sequence number (rule above).
       - Create new file — read `templates/history.md` (in this skill's directory) and follow it.
       - Do NOT modify existing history files unless correcting outdated Next Steps.
+
+   e. **Summary check**: if this run wrote or changed a history entry's title or
+      `Summary`, run `${CLAUDE_PLUGIN_ROOT}/scripts/check-summary.py <entry>`. No
+      cold read: the reader of a history entry is the person doing the work, so
+      an exit 1 caused only by identifiers may be ignored (doc-style.md check
+      table). Fix anything else it reports.
 
 5. **Part 3 — README maintenance** (`docs/devlog/<project>/README.md`, only if it exists):
    - Always update the `Period` end date.
@@ -128,7 +134,9 @@ the collision. Never guess from memory.
    - If this run changed the project's conclusion or status, refresh the
      README `kb:` frontmatter card (`status`, `summary`, `tags`) so it matches.
    - Auto-upload per `commands/upload.md` §Auto-upload after `update`. devlogs
-     are rarely in git, so the KB copy is usually the only backup.
+     are often git-ignored (`create` checks with `git check-ignore`), so the KB
+     copy is usually the only backup. For the same reason dated entries are kept
+     in the docs instead of being left to git history (doc-style.md "하지 말 것").
 
 7. Output summary of what was investigated, key findings, and what was updated
    or created (in docs, history, README, and the KB upload result).

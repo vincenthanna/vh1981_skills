@@ -59,7 +59,7 @@ description: Creates comprehensive technical documentation from existing codebas
 - 설계 결정의 "why"를 항상 설명하라
 - 실제 codebase의 구체적 예제를 사용하라
 - 독자가 시스템을 이해하는 데 도움이 되는 멘탈 모델을 생성하라
-- 현재 상태와 진화 이력을 모두 문서화하라
+- 현재 상태만 문서화하라. 진화 이력은 git 이 담당한다
 - 트러블슈팅 가이드와 일반적인 함정을 포함하라
 - 다양한 청중을 위한 읽기 경로를 제공하라 (개발자, 아키텍트, 운영)
 

@@ -81,13 +81,20 @@ PR : **“PII-2203** Default PA/ReID inference to every frame**”**
         - fps 읽어서 값을 변경할 필요가 없어도 mediaserver/mediamtx 재시작 해야한다.
             - 값만 바뀌고 실제 적용이 되지 않았을 가능성이 있다.
 7. 컨테이너에서 “python3 app.py” 실행한다. - 시작시간 기록(start\_time)
-    - 시작 전에 이전에 혹시 돌린 것이 살아있는지 꼭 확인하고, 떠있으면 먼저 죽이고 시작한다.
+    - 시작 전에 이전에 혹시 돌린 것이 살아있는지 꼭 확인하고, 떠있으면 먼저 종료하고 시작한다. 종료는 PID 를 먼저 확인한 뒤 그 PID 만 죽인다.
+        ```bash
+        docker exec <컨테이너> pgrep -af "python3 app[.]py"   # 떠 있는 PID 와 명령줄 확인
+        docker exec <컨테이너> kill <PID>                     # 위에서 확인한 PID 만 종료
+        docker exec <컨테이너> pgrep -af "python3 app[.]py"   # 아무것도 안 나오면 종료 확인
+        ```
+        - `pkill -f` 는 쓰지 않는다. 패턴이 다른 명령줄(자기 셸 포함)과 맞아 엉뚱한 프로세스가 죽을 수 있다.
+        - 컨테이너에 `pgrep` 이 없으면 `ps -ef | grep "[a]pp.py"` 로 PID 를 찾는다. `kill` 후 10초 안에 사라지지 않으면 같은 PID 에 `kill -9` 를 한다.
 8. 위에 선언된 “상수 선언.실행 시간" 동안 실행(대기)
     - 실행하면서 기대하는 fps 가 잘 유지가 되는지도 check해 본다.
 9. 종료 시간 기록(end\_time)
 10. raw 처리를 해야 하므로 1분 30초 정도 추가 대기
 11. 실행 시간(start\_time ~ end\_time) 동안 “동선 길이 측정" 수행 (rule 참고)
-12. [app.py](https://app.py "https://app.py") 확실히 종료(죽인다.)
+12. `app.py` 를 종료하고 종료됐는지 확인한다. 방법은 7단계와 같다(PID 확인, 그 PID 만 kill, 다시 조회해 비었는지 확인).
 13. 마무리
     - 정리(필요시, 할것이 있다면)
     - 데이터 추출
@@ -116,7 +123,7 @@ PR : **“PII-2203** Default PA/ReID inference to every frame**”**
     - cpu/gpu 점유율
         - gpu 점유율은 nvidia-smi 사용하기
         - 평가 기준
-            - [app.py](https://app.py "https://app.py") 구동기간동안 평균 점유율
+            - `app.py` 구동기간동안 평균 점유율
             - 전체 cpu 점유율
             - gpu 점유율
         - 문제상황
@@ -153,7 +160,7 @@ PR : **“PII-2203** Default PA/ReID inference to every frame**”**
 **적용방법**
 
 - 기존 프로세스 정리
-    - 컨테이너에서 이미 app.py가 돌고 있으면 포트 충돌(8080) 발생하므로 기존 실행 중인 “python3 [app.py](https://app.py "https://app.py")“ 있으면 먼저 종료
+    - 컨테이너에서 이미 app.py가 돌고 있으면 포트 충돌(8080) 발생하므로 기존 실행 중인 `python3 app.py` 가 있으면 먼저 종료한다. 방법은 Jobs 7단계(PID 확인 후 그 PID 만 kill)를 따른다.
 - 컨테이너 업데이트
     - 현재 d-platform 디렉토리에 존재하는 repo에 포함되는 python 코드와 cpp plugin .so 파일을 원격 컨테이너에 설치해야 한다.
         - repo에 포함되지 않은(테스트용으로 만든 코드들, 문서들 등) 파일들은 절대로 옮기지 않는다.
@@ -240,70 +247,54 @@ PR : **“PII-2203** Default PA/ReID inference to every frame**”**
 
 ### \[CRITICAL — 원격 sync 모드 명시 규칙\]
 
+원격으로 보내는 파일은 아래 4가지 모드 중 하나로 명시한다. prompt에 `Sync mode:` 줄이 없으면 기본값은 `ref-only / Ref: HEAD` 이다. 가장 안전한 모드이기 때문이다.
+
+| 모드 | 언제 쓰나 | 파일 출처 | 지정 방법 |
+|---|---|---|---|
+| 1) `ref-only` (기본값) | production 회귀 검증, 특정 commit/branch/tag 검증 | 모든 파일을 지정한 git ref 에서만 추출한다. working dir 의 변경은 하나도 보내지 않는다 | `Ref:` 줄 (없으면 HEAD) |
+| 2) `ref+override` | 1줄짜리 hot-fix 검증, 미커밋 가설 실험 | `Override files:` 에 적은 파일만 working dir 에서, 나머지는 ref 에서 가져온다 | `Ref:` 줄 + `Override files:` 줄 |
+| 3) `working-dir` | 진행 중인 큰 작업의 통합 테스트, 여러 파일 동시 실험 | staged, unstaged, tracked-file 의 미커밋 수정을 포함한 working dir 전체 | prompt 에 `Sync mode: working-dir` 라고 명시했을 때만 허용 |
+| 4) `custom` | 드물게, 파일별 출처가 다 다를 때 | `Source map:` 표에 적은 대로 파일마다 ref 또는 working dir | 예: config 는 v3.5.9 태그, 코드는 HEAD, debug_logger 는 working dir |
+
+모드별로 sync 전후에 할 일이 다르다.
+
+- `ref-only`: 빌드 입력도 `git archive` 를 펼친 임시 디렉토리에서만 만든다. sync 직전 `git rev-parse <ref>` 와 `git log -1 --oneline <ref>` 를 출력해 시점을 보고한다.
+- `ref+override`: sync 직후 override 된 파일과 base 의 md5 차이를 출력해 사용자에게 보고한다.
+- `working-dir`: sync 직전 `git status` 와 보낼 파일의 diff 요약을 보고하고, 사용자 확인을 받은 뒤 진행한다.
+
+`ref-only` 의 추출 명령이다. ref 가 `origin/<branch>` 이면 fetch 를 먼저 한다.
+
 ```bash
-원격으로 보내는 파일은 다음 4가지 모드 중 하나로 명시한다.
-prompt에 "Sync mode:" 줄이 없으면 기본값은 "ref-only / Ref: HEAD" (가장 안전).
-
-──────────────────────────────────────────────────────────────────
-모드 1) ref-only        (기본값. production 회귀 검증, 특정 commit/branch/tag 검증)
-  - 모든 파일을 지정한 git ref에서만 추출
-  - working dir의 어떤 변경도 보내지 않음
-  - "Ref:" 줄로 ref를 지정 (없으면 HEAD)
-  - 명령:
-      git fetch origin <branch>     # ref가 origin/<branch>일 때 선행
-      git archive <ref> --format=tar.gz <paths> -o /tmp/sync.tar.gz
-  - 빌드 입력도 git archive 펼친 임시 디렉토리에서만 수행
-  - sync 직전 'git rev-parse <ref>' + 'git log -1 --oneline <ref>' 출력해 시점 확인 보고
-
-모드 2) ref+override    (ref 기준이지만 일부 파일만 working dir 사용)
-  - "Ref:" 줄로 base ref 지정 (없으면 HEAD)
-  - "Override files:" 줄로 working dir에서 가져올 파일 경로 명시
-  - 명시된 파일만 working dir에서, 나머지는 ref에서
-  - 사용 예: 1줄짜리 hot-fix 검증, 미커밋 가설 실험
-  - 명령:
-      git archive <ref> --format=tar.gz <paths> -o /tmp/base.tar.gz
-      # 그 위에 override 파일들만 working dir에서 덮어쓰기
-  - sync 직후 override된 파일과 base의 md5 차이를 출력해 사용자 확인 보고
-
-모드 3) working-dir     (현재 dev 상태 그대로 검증)
-  - 명시적으로 "Sync mode: working-dir" 라고 적혀있을 때만 허용
-  - 모든 working dir 변경(staged, unstaged, tracked-file의 미커밋 수정 포함)이 sync됨
-  - 사용 예: 진행 중인 큰 작업의 통합 테스트, 여러 파일 동시 실험
-  - sync 직전 git status 출력 + 보낼 파일 diff 요약 보고
-  - 사용자 확인 받고 진행
-
-모드 4) custom          (드물게 사용. 파일별 출처가 다 다를 때)
-  - prompt에 "Source map:" 표로 파일별 출처(ref/working) 지정
-  - 각 항목은 path → ref 또는 path → working-dir
-  - 사용 예: "config는 v3.5.9 태그에서, 코드는 HEAD에서, debug_logger는 working dir"
-
-──────────────────────────────────────────────────────────────────
-
-[Pre-sync sanity check — 모든 모드 공통]
-실제 sync 명령 실행 전에 한 번:
-
-  ref-only / ref+override:
-    git rev-parse <ref> && git log -1 --oneline <ref>   # 시점 확정 보고
-    git status --short                                   # working dir 상태 보고
-  working-dir:
-    git status --short + 보낼 파일 git diff 요약
-  custom:
-    Source map의 각 ref 시점 보고
-
-LLM은 사용자에게 1줄 요약 보고 후 진행 (예: "ref-only mode at 250ff35b7 (PII-2176 head):
-                                              128 .py + 7 .so + config.yaml from this commit,
-                                              working-dir 수정 3건은 무시")
-
-[Post-sync verification — 모든 모드 공통]
-컨테이너에 docker cp 후:
-
-  docker exec <ct> md5sum <synced files>  vs.  로컬에서 의도한 source의 md5
-  불일치 시 즉시 보고하고 다음 단계 진행 금지
-
-[빌드 input은 sync 모드에 따름]
-- ref-only / ref+override → 빌드 input도 같은 ref (또는 ref+override 그대로)
-- working-dir            → 빌드 input도 working dir
-- custom                 → Source map에 따름
-- 절대로 sync 모드와 빌드 input이 어긋나면 안됨
-
+git fetch origin <branch>
+git archive <ref> --format=tar.gz <paths> -o /tmp/sync.tar.gz
 ```
+
+`ref+override` 는 base 를 같은 방식으로 만들고, 그 위에 override 파일만 working dir 에서 덮어쓴다.
+
+```bash
+git archive <ref> --format=tar.gz <paths> -o /tmp/base.tar.gz
+```
+
+**Pre-sync sanity check (모든 모드 공통).** 실제 sync 명령을 실행하기 전에 한 번 시점과 상태를 확인한다. `custom` 은 Source map 의 각 ref 시점을 보고한다. `working-dir` 은 `git status --short` 와 보낼 파일의 `git diff` 요약을 보고한다. `ref-only` 와 `ref+override` 는 아래를 돌린다.
+
+```bash
+git rev-parse <ref> && git log -1 --oneline <ref>   # 시점 확정 보고
+git status --short                                   # working dir 상태 보고
+```
+
+확인한 뒤 사용자에게 한 줄로 요약 보고하고 진행한다. 예: "ref-only mode at 250ff35b7 (PII-2176 head): 128 .py + 7 .so + config.yaml from this commit, working-dir 수정 3건은 무시".
+
+**Post-sync verification (모든 모드 공통).** 컨테이너에 `docker cp` 한 뒤 컨테이너 안의 md5 와 로컬에서 의도한 source 의 md5 를 비교한다. 불일치하면 즉시 보고하고 다음 단계로 가지 않는다.
+
+```bash
+docker exec <ct> md5sum <synced files>
+md5sum <로컬에서 의도한 source 파일>
+```
+
+**빌드 input 은 sync 모드를 따른다.** sync 모드와 빌드 input 이 어긋나면 안 된다.
+
+| sync 모드 | 빌드 input |
+|---|---|
+| `ref-only`, `ref+override` | 같은 ref (`ref+override` 면 override 를 적용한 그대로) |
+| `working-dir` | working dir |
+| `custom` | Source map 을 따른다 |

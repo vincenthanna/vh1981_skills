@@ -6,7 +6,6 @@
 >
 > 산출물: `specs/<feature>/{spec,plan,tasks}.md` + (선택) `.specify/memory/constitution.md` 의 path 목록 + 각 산출물의 게이트 통과 결과.
 > 출처: `[VERIFIED:webfetch https://github.com/github/spec-kit @2026-05-26]`
-> Changelog: 1.0 초안.
 
 ---
 
@@ -176,5 +175,5 @@ flowchart LR
 
 - speckit upstream: `https://github.com/github/spec-kit` `[VERIFIED:webfetch @2026-05-26]`
 - 인접 component(영역 다름, 상호 배타): `components/rfc-writing-template.md`
-- 본 component 거버넌스: repo root `self_upgrade.md` (1회 1대상, 사람 승인 게이트), changelog: `self_upgrade-changelog.md`
+- 본 component 거버넌스: repo root `self_upgrade.md` (1회 1대상, 사람 승인 게이트), changelog: `self_upgrade-changelog.md`. 둘 다 vh1981_skills repo checkout 에서만 있고 플러그인 설치본에는 없다.
 - 본 component 등록 ledger: `component-discovery-ledger.md` (id=`SKIT-001`)

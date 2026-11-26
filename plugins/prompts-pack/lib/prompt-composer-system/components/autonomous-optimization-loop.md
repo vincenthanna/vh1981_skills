@@ -40,7 +40,7 @@
 
 ### 1.2 비사용 시점 (bypass)
 
-- 측정이 주관적이거나 사람 리뷰가 필수 → `verify` 스킬 / `code-review-rubric.md`.
+- 측정이 주관적이거나 사람 리뷰가 필수 → prompts-pack `/verify` 명령 / `code-review-rubric.md`.
 - 1회 측정이 비싸거나 비결정적이라 공정 비교 불가, 또는 통계적 검증이 목표 → `experiment-design-template.md`.
 - 다수 *대안 설계*를 동일 기준으로 비교·선정 (탐색이 아니라 의사결정) → `multi-agent-analysis-template.md`.
 - 되돌릴 수 없는 부수효과(외부 배포, 데이터 변경, 과금)를 동반하는 변경 (spec.G = COSTLY/IRREVERSIBLE) — 본 template 차단.
@@ -92,7 +92,7 @@ tie_breakers:       # 동률/근소차 2차 기준. 예: "코드 단순성 > 메
 산출물: `.optimize/<run-id>/results.tsv` (header + baseline 행), baseline commit
 
 1. `editable_surface` / `frozen_surface` / `measure_command` 관련 파일을 모두 읽는다.
-2. 전용 작업 브랜치 생성 — `autoloop/<topic>-<date>`.
+2. 루프가 commit 해도 되는지 사용자에게 한 번 승인받는다. 승인 범위는 전용 작업 브랜치(또는 worktree) `autoloop/<topic>-<date>` 안의 commit 뿐이다. 승인 뒤 그 브랜치를 만든다. 다른 브랜치에는 commit 하지 않고, push 는 따로 요청받을 때만 한다(vh1981 core "작업 진행").
 3. `measure_command`를 **수정 없이 1회 실행**해 baseline 지표 산출. 실행 자체 실패 시 거기서 멈추고 보고.
 4. `results.tsv`를 header와 함께 초기화, baseline 행 기록, baseline commit (`baseline: <metric>=<value>`).
 
@@ -101,7 +101,7 @@ tie_breakers:       # 동률/근소차 2차 기준. 예: "코드 단순성 > 메
 iter	timestamp	metric	delta_vs_best	kept	commit	idea_summary	notes
 ```
 
-**G1 통과 조건**: baseline measure가 성공적으로 1회 재현 + baseline 값 기록 + baseline commit 존재.
+**G1 통과 조건**: commit 승인 1회 + 전용 브랜치 위 + baseline measure가 성공적으로 1회 재현 + baseline 값 기록 + baseline commit 존재.
 
 ### Step 2 — 단일 변수 trial
 
@@ -109,7 +109,7 @@ iter	timestamp	metric	delta_vs_best	kept	commit	idea_summary	notes
 
 ```
 1. 가설 1개 선정 (single variable — 무엇이 효과를 냈는지 귀속 가능해야 함)
-2. editable_surface 수정 + commit (1 commit = 1 가설)
+2. editable_surface 수정 + 전용 브랜치에 commit (1 commit = 1 가설)
 3. measure_command 실행 (고정 budget — 자체 timeout 권장)
 4. metric_parse 로 지표 추출
 5. results.tsv 에 1행 append (성공/실패 모두)
@@ -121,7 +121,8 @@ iter	timestamp	metric	delta_vs_best	kept	commit	idea_summary	notes
 
 ```
 - direction 기준 best 대비 개선 → keep (best 갱신)
-- 악화/동률 → git reset --hard <best_commit> 로 롤백
+- 악화/동률 → git checkout <best_commit> -- <editable_surface 파일들> 로 그 파일만 되돌리고 `revert: trial <N>` 으로 commit
+  (git reset --hard 는 쓰지 않는다. 루프가 고치지 않은 파일과 기록까지 지운다)
 - 근소차(노이즈 수준) → tie_breakers 로 판정
 - 비정상값(NaN/crash/0) → 결과 기록하되 미채택 + 원인 1줄 메모
 ```
@@ -194,7 +195,7 @@ flowchart LR
 - ❌ **Multi-variable trial** — 한 iteration에 여러 변경 → 효과 귀속 불가. G2 차단. 1 commit = 1 가설.
 - ❌ **Eval overfit** — 동일 측정셋에 과적합해 일반화 실패. G5 감사에서 held-out/재측정으로 확인.
 - ❌ **노이즈 채택** — 측정 분산 내 차이를 개선으로 오인. `tie_breakers` + (비결정적이면) 다회 측정으로 방어. 비결정 측정은 애초에 §1.2 bypass.
-- ❌ **사람에게 매 trial 확인 요청** — 무인 위임이 전제. `stop_condition` 전엔 멈추지 않는다.
+- ❌ **사람에게 매 trial 확인 요청** — 무인 위임이 전제. commit 승인은 Step 1 에서 한 번만 받고, `stop_condition` 전엔 멈추지 않는다.
 - ❌ **깨진 접근 과디버깅** — 근본적으로 깨진 가설을 2회 이상 붙들기. 빠르게 롤백 후 다른 가설로.
 - ❌ **실패 trial 미기록** — 실패도 탐색 공간 정보. G4 차단.
 - ❌ **숨은 비용 무시** — 지표만 보고 복잡도/메모리/가독성 폭증 방치. `tie_breakers`에 2차 비용 명시 의무.
@@ -228,7 +229,7 @@ flowchart LR
 - `experiment-design-template.md` §3 (Step 0-6), §4 (Gates) — 본 template으로 찾은 best config를 *순차*로 통계 검증할 때 연결. 탐색(본 template) vs 검증(experiment) 경계. `[VERIFIED:static prompts/prompt-composer-system/components/experiment-design-template.md]`
 - `agent-role-dictionary.md` §0 (lens 분리), §5.8 `ml-researcher`, §5.10 `systems-researcher` — §2 감사 lens 출처. `[ASSUMPTION 위치: prompts/prompt-composer-system/agent-role-dictionary.md §5 검증 방법: grep ml-researcher/systems-researcher 확인]`
 - `multi-agent-analysis-template.md` — 자동 탐색(본 template) vs 대안 비교 결정(multi-agent)의 경계. `[VERIFIED:static prompts/prompt-composer-system/components/multi-agent-analysis-template.md]`
-- `verify` 스킬 — 변경이 사람 기준으로 의도대로 동작하는지 검증(주관) vs 본 template의 자동 스칼라 최적화. `[VERIFIED:static prompts/commands/verify.md]`
+- prompts-pack `/verify` 명령 — 변경이 사람 기준으로 의도대로 동작하는지 검증(주관) vs 본 template의 자동 스칼라 최적화. `[VERIFIED:static plugins/prompts-pack/commands/verify.md]`
 
 ### 8.2 외부
 

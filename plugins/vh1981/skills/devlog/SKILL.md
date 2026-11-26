@@ -121,7 +121,7 @@ To build it (cheapest source first — do NOT read every doc):
 5. Read `reference/writing.md` (in this skill's directory) if not already read this session — it carries the doc-writing rules and template pointers.
 6. Create investigation doc `01_<topic-slug>.md` in `docs/devlog/<project>/` — read `templates/investigation.md` (in this skill's directory) and follow it.
 7. Create work history `history/01_<topic-slug>.md` — read `templates/history.md` (in this skill's directory) and follow it.
-8. Check each new doc's `Summary` with `${CLAUDE_PLUGIN_ROOT}/scripts/check-summary.py <doc>` and the cold-read subagent check (`reference/writing.md` "Self-contained Summary"); fix until both pass.
+8. Check each new doc's title and `Summary` with the scope in doc-style.md's check table (`reference/writing.md` "Self-contained Summary"): the investigation doc gets `${CLAUDE_PLUGIN_ROOT}/scripts/check-summary.py <doc>` and the cold-read subagent check; the history entry gets `check-summary.py` only, where an exit 1 caused only by identifiers may be ignored. Fix until the required checks pass.
 9. Create `docs/devlog/<project>/README.md` — read `templates/readme.md` (in this skill's directory) and follow it.
 10. **Set active project**: write `<project>` to `docs/devlog/.active` (single line, no trailing newline) — the cross-session resume hint. Subsequent commands resolve the active project per `## Active Project`.
 11. Output confirmation: "Created devlog `<project>` with `README.md`, `01_<topic-slug>.md`, and `history/01_<topic-slug>.md`."
@@ -192,7 +192,7 @@ For validation/ablation campaigns — each measurement adds a *condition* to the
 | Command | Purpose |
 |---------|---------|
 | `run <condition-name>` | register one measurement run — writes a manifest under `runs/<condition-name>/`. **`run` writes the manifest only; it does NOT execute the experiment.** |
-| `compare <condition> ...` | build or grow a side-by-side comparison under `comparisons/` — grows existing reports (adds columns/rows, dated supersede notes), never silently rewrites |
+| `compare <condition> ...` | build or grow a side-by-side comparison under `comparisons/` — grows existing reports (adds columns/rows, appends a dated interpretation) and rewrites only the Summary to the current conclusion |
 
 **Read `commands/validation.md` (in this skill's directory) for the step-by-step procedure.** Run artifacts live in `docs/devlog/<project>/runs/<condition-name>/` and comparison reports in `docs/devlog/<project>/comparisons/` — not in ad-hoc date-stamped directories.
 
@@ -239,5 +239,6 @@ The full path/artifact-type reference table lives in `reference/layout.md` (read
 ## Rules
 
 - **Archive over delete**: never `rm` a devlog file. Edit or append in place; to remove an obsolete doc, use `reorg archive` — it moves the doc to `_archived/` with a logged reason.
-- **This skill is read-only for source code**: it investigates and documents but does NOT modify application source code. If code changes are needed, recommend them in the Conclusion section.
-- **Doc-writing rules** (investigation-vs-history routing, templates, one-topic-per-file split triggers, subtopic folders, cross-references, slugs, `Period`, `Progress`, depth levels, output quality) live in `reference/writing.md` — read it once per session before writing or editing devlog docs.
+- **This skill is read-only for source code**: it investigates and documents but does NOT modify application source code. If code changes are needed, recommend them in the `Recommendations` section.
+- **Doc-writing rules** (investigation-vs-history routing, templates, one-topic-per-file split triggers, subtopic folders, cross-references, slugs, `Period`, `Progress`, what to keep when editing, depth levels, output quality) live in `reference/writing.md` — read it once per session before writing or editing devlog docs.
+- **Things that run** (pipeline, architecture, algorithm, data flow, state change): markdown cannot animate, so draw them as a cumulative mermaid series (`output-principles.md` §4) and link a `vh1981:techreport` HTML when the reader needs the animation (`reference/writing.md`).

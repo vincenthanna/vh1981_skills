@@ -52,7 +52,7 @@
 
 ```
 ## Overview
-<코드베이스가 무엇을 하는 앱인지 3문장>
+<코드베이스가 무엇을 하는 앱인지. 길이와 문단 나눔은 vh1981 doc-style 의 "요약은 그 안에서 완결한다"를 따른다>
 
 ## View 1. Module Dependency
 ```mermaid

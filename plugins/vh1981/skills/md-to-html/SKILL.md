@@ -6,7 +6,7 @@ description: 임의의 markdown 문서를 사람이 읽기 좋고 직관적으�
 # Markdown → HTML Export
 
 > **목적: 사람이 markdown 문서를 읽기 좋고, 시각적으로·직관적으로 이해하기 위한 HTML 을 만든다.**
-> 무손실 복제가 목적이 아니다 — **이해(comprehension)** 가 목적이다.
+> 무손실 복제가 목적이 아니다. **이해(comprehension)** 가 목적이다.
 > markdown 이 source of truth(편집·유지 대상)이고, HTML 은 한 방향으로 뽑아내는
 > 검토 전용 throwaway 산출물이다. 역방향(html→md)은 없다. md 를 고치면 다시 export 한다.
 >
@@ -32,7 +32,7 @@ description: 임의의 markdown 문서를 사람이 읽기 좋고 직관적으�
 1. **markdown 문서를 전체(처음~끝) 읽어 내용을 이해한다.**
 2. **이해를 돕도록 재구성하여 HTML 로 export 한다** (아래 규칙 포함).
 
-산출물은 검토용 HTML 1개. 원본 markdown 은 read-only — 절대 수정·이동·삭제하지 않는다.
+산출물은 검토용 HTML 1개. 원본 markdown 은 read-only 다. 절대 수정·이동·삭제하지 않는다.
 
 ---
 
@@ -43,13 +43,18 @@ description: 임의의 markdown 문서를 사람이 읽기 좋고 직관적으�
 - **대충 그린 그림(ASCII/유니코드 박스 아트)은 HTML 에서 아예 새로 그린다.**
   - 흐름·아키텍처·파이프라인 다이어그램 → **mermaid flowchart** 로 재작도.
   - UI 스케치(드롭다운·모달 등) → **실제 HTML/CSS mockup** 으로 재작도.
-  - 단순 트리/리스트(디렉토리 구조 등)·표·코드는 "그림"이 아니므로 재작도하지 말고
-    정돈된 텍스트/표/코드 블록으로 깔끔히 보여준다.
-  - 재작도는 원본 스케치의 *의도*를 사람이 이해하기 쉽게 옮기는 것이다. 원본 ASCII 는
-    `<details>` 로 접어 한 번에 펼쳐 볼 수 있게 남겨 비교 가능하게 한다(선택).
+  - 텍스트로 그린 트리(디렉토리 구조, 호출 트리, `├──`·들여쓰기로 만든 계층)도 **mermaid** 로 다시 그린다.
+    디렉토리는 상자, 파일은 둥근 상자로 구분한다. HTML mockup 안이면 인라인 SVG 의 상자와 연결선으로 그려도 된다.
+    텍스트 트리를 코드 블록이나 들여쓴 목록으로 옮겨 두지 않는다(`output-principles.md` 4절의 트리 금지).
+  - 계층이 요점이 아니고 항목마다의 설명이 요점인 평평한 목록은 표(경로, 뜻, 상태 열)로 바꾼다.
+  - 표와 실제 코드는 그림이 아니므로 재작도하지 않고 표와 코드 블록으로 보여 준다.
+  - 원본에 흐름(파이프라인, 처리 순서, 데이터가 지나가는 길)이 있으면 mermaid 도식에 더해 흐름 애니메이션을 넣을 수 있다.
+    재생 방식과 시간, 부품은 `vh1981:techreport` §2.5 가 정본이다. 템플릿(`${CLAUDE_PLUGIN_ROOT}/skills/techreport/templates/report.html`)의 흐름 부품과 재생기를 복사해 쓴다.
+  - 재작도는 원본 스케치의 *의도*를 사람이 이해하기 쉽게 옮기는 것이다. 원본 ASCII 는 기본으로 넣지 않는다.
+    사용자가 재작도와 원본을 비교하겠다고 하면 `<details>` 로 접어 넣는다.
 - **기술적 사실은 정확히 유지한다.** 코드·SQL·threshold·수치·결정·파일경로 등은
   이해를 돕기 위해 재배치·강조할 수 있어도 **내용을 틀리게 바꾸지 않는다** (틀린 스펙은 이해를 해친다).
-- 요약으로 핵심 정보를 누락시키지 않는다 — 재구성은 "더 잘 보이게"이지 "줄이기"가 아니다.
+- 요약으로 핵심 정보를 누락시키지 않는다. 재구성은 "더 잘 보이게"이지 "줄이기"가 아니다.
 
 ---
 
@@ -57,9 +62,10 @@ description: 임의의 markdown 문서를 사람이 읽기 좋고 직관적으�
 
 - export 도구(에이전트)가 **md 를 읽고 직접 재작도**한다. mermaid.js 를 항상 로드해 SVG 로 렌더.
 - light/dark 테마와 mermaid 테마를 동기화한다 (테마 토글 시 재렌더).
-- 문서가 의미색을 쓰면 반영한다 (예: **prod=amber / sim=cyan**) — 노드/엣지 색에 활용.
+- 문서가 의미색을 쓰면 반영한다 (예: **prod=amber / sim=cyan**). 노드/엣지 색에 활용한다.
 - 렌더 실패 시 원본 ASCII 를 그대로 노출해 정보가 사라지지 않게 한다(fallback).
 - ⚠ 손그림을 기계적으로 *추측 변환*하지 말고, 내용을 이해한 뒤 **의미가 맞게** 다시 그린다.
+- 이 뷰는 개인 검토용이므로 mermaid 와 다른 라이브러리를 CDN 에서 불러와도 된다(`output-principles.md` 4절 "개인 검토용 HTML").
 
 ---
 
@@ -67,7 +73,7 @@ description: 임의의 markdown 문서를 사람이 읽기 좋고 직관적으�
 
 - 본문은 **CommonMark/GFM 정식 렌더러**(markdown-it / markdown-it-py)로 정적 HTML pre-render.
   (코드블록 `<` `>` `&` 를 올바르게 escape → SQL·heredoc·타입표기 안 깨짐.)
-- ⚠ Python `markdown` 의 `toc` 확장 금지 — slugify 가 한글 앵커를 깨뜨린다 (§5).
+- ⚠ Python `markdown` 의 `toc` 확장 금지. slugify 가 한글 앵커를 깨뜨린다 (§5).
 - 본문 텍스트 변형 방지: smartquotes / replacements / linkify 비활성 (`-->`, `(a)`, `@id` 보존).
 - 코드 하이라이트: highlight.js, **언어 지정 블록에만**.
 - md 를 결과물에 임베드하지 않는다 (검토 전용).
@@ -113,7 +119,7 @@ sidebar TOC / scroll-spy / 테마 토글 / 복사 버튼 / UI mockup 등은 vani
 ## 7. 점검 (export 후)
 
 - [ ] 원본 `.md` 무변경 (read-only)
-- [ ] 대충 그린 그림이 mermaid/HTML 로 재작도됨 (남은 ASCII 박스아트는 의도된 텍스트뿐)
+- [ ] 대충 그린 그림과 텍스트 트리가 mermaid/HTML 로 재작도됨. ASCII 박스아트와 텍스트 트리가 남지 않음(사용자가 요청한 `<details>` 원본 비교는 예외)
 - [ ] mermaid 전부 렌더(실패 시 원본 fallback)
 - [ ] 원본 목차 앵커 전부 동작 (heading id 매칭)
 - [ ] 코드·SQL·수치·결정 등 기술 사실 정확
@@ -123,12 +129,11 @@ sidebar TOC / scroll-spy / 테마 토글 / 복사 버튼 / UI mockup 등은 vani
 
 ## 8. 실행
 
-```
-입력: $SOURCE_MD
-1. md 전체 read-only 로드 → 내용 이해
-2. 이해 목적으로 재구성하여 정적 HTML export (대충 그린 그림은 mermaid/HTML mockup 으로 새로 그림)
-3. §7 점검 후 html 경로 보고
-```
+입력은 `$SOURCE_MD` 다.
+
+1. md 전체를 read-only 로 읽고 내용을 이해한다.
+2. 이해 목적으로 재구성하여 정적 HTML 로 export 한다. 대충 그린 그림과 텍스트 트리는 mermaid/HTML mockup 으로 새로 그린다.
+3. §7 점검 후 html 경로를 보고한다.
 
 > 목적은 사람의 이해다. 1:1 복제가 아니라 "읽기 좋고 직관적인" 검토용 뷰를 만든다.
 > 원본 markdown 은 그대로 두어 편집·유지 소스로 계속 쓴다.

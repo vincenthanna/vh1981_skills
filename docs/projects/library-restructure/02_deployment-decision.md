@@ -1,4 +1,6 @@
-# 배포 경계 결정 — component 라이브러리의 위치와 참조 방식
+# component 라이브러리 배포 경계 결정
+
+> 현재 상태(2026-11-26): 아래의 `/build_prompt` 결함은 고쳐졌다. `build_prompt.md` 는 이제 `${CLAUDE_PLUGIN_ROOT}/lib/prompt-composer-system/trigger.md` 를 읽으므로 설치본에서도 동작한다. 설치본 버전(1.3.0, 1.5.0)은 2026-05-29 당시 값이다. 지금 버전은 각 플러그인의 `plugin.json` 에서 본다. `plugins/prompts-pack/skills/pr-review/` 진입점은 만들지 않았다.
 
 Phase 1의 목표였던 배포 경계를 실측으로 확정했다. 결론은 component 라이브러리를 `plugins/prompts-pack/lib/prompt-composer-system/`으로 옮기고, 라이브러리를 소비하는 진입점도 같은 plugin 안에 두는 것이다. 근거는 `${CLAUDE_PLUGIN_ROOT}`가 자신을 포함한 plugin의 루트로만 해석되므로 **plugin을 가로지르는 파일 참조 수단이 존재하지 않는다**는 점이다. 이 결정 때문에 원래 계획에서 `plugins/vh1981/skills/pr-review/`에 두려던 PR 리뷰 진입점이 `plugins/prompts-pack/skills/pr-review/`로 바뀐다. 이 변경은 사용자 승인 대기 중이다.
 

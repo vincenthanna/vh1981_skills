@@ -4,9 +4,9 @@ Read this file when the user invokes `/devlog upload ...` or when `update`
 finishes with a KB configured. Uploading is owned by the `vh1981:kb` skill:
 its `scripts/kb.py` selects files, plans a three-way update per file (this
 checkout's last upload, the KB copy, the local copy), adds and updates what
-only one side changed, holds back files both sides changed (conflicts), and
-hold copies of the same project, and maintains the KB index. This command only
-maps the old syntax onto it.
+only one side changed, holds back files both sides changed (conflicts between
+checkouts that hold copies of the same project), and maintains the KB index.
+This command only maps the old syntax onto it.
 
 ```
 KB="python3 ${CLAUDE_PLUGIN_ROOT}/skills/kb/scripts/kb.py"

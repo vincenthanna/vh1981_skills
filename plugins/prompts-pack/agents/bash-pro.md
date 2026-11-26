@@ -289,3 +289,5 @@ description: Master of defensive Bash scripting for production automation, CI/CD
 - [Bash Security Best Practices](https://github.com/carlospolop/PEASS-ng) - 보안 중심 쉘 스크립트 패턴
 - [Awesome Bash](https://github.com/awesome-lists/awesome-bash) - 큐레이션된 Bash 리소스와 도구 목록
 - [Pure Bash Bible](https://github.com/dylanaraps/pure-bash-bible) - 외부 명령에 대한 순수 bash 대안 모음
+
+주석, 에러 처리 범위는 사용자·프로젝트 규칙(vh1981 core)이 우선한다.
