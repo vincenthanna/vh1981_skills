@@ -81,11 +81,10 @@
 | 폭 | 400px 폭과 데스크톱 폭에서 찍는다 | visual-explainer |
 | 맥락 없는 독자 | 그림 설명과 라벨 글자만 작은 모델에게 주고 "무엇이 들어와서, 어떤 단계를 거쳐, 무엇이 나가는가"를 묻는다. 대본과 다르면 고친다 | `SKILL.md` §8, anthropics/skills `doc-coauthoring` 의 독자 테스트 |
 
-스크린샷 명령 예시다. 브라우저가 없는 서버에서는 건너뛰고 건너뛰었다고 적는다.
+위 표의 앞 네 줄은 `scripts/check-figures.sh` 가 한 번에 한다. 단계마다 멈춰 400px 와 1280px 에서 찍고, 움직임 줄이기와 JS 를 끈 화면을 찍어 `contact-sheet.png` 한 장으로 모은다. 같은 그림이 이어지는 단계, 잘린 라벨, 가로 스크롤, 숨은 최종 상태는 실패로 낸다. 쓰는 법과 항목은 `SKILL.md` §7 에 있다. 맥락 없는 독자 시험만 사람이나 subagent 가 한다.
 
 ```bash
-npx playwright screenshot --viewport-size=400,900 "file://$PWD/report.html" /tmp/report-400.png
-npx playwright screenshot --viewport-size=1280,900 "file://$PWD/report.html" /tmp/report-1280.png
+bash scripts/check-figures.sh report.html
 ```
 
 ## 6. 애니메이션을 맡길 때 쓰는 프롬프트
@@ -99,5 +98,5 @@ subagent 나 다른 세션에 그림 하나를 맡길 때 아래를 그대로 �
 3. 그 위에 단계 애니메이션을 얹는다. 상자, 연결선, 라벨 순으로 드러내고, 지금 단계가 아닌 부분은 흐리게 한다. 단계마다 눈에 보이는 무언가가 바뀌어야 한다.
 4. 재생 규칙은 techreport SKILL.md §2.5 를 따른다: 화면에 들어오면 한 번 재생, 단계마다 읽을 시간, 8초를 넘으면 이전/다음 버튼 단계 모드, 다시 보기 버튼, reduced-motion 이면 최종 그림.
 5. 라벨은 사람이 부르는 말로 쓰고 식별자는 작은 글씨로 덧붙인다. 상자가 6개를 넘으면 누적 도식으로 나눈다.
-6. 끝나면 brief 와 함께, 단계마다 멈춰 찍은 스크린샷 경로를 보고한다.
+6. 끝나면 techreport `scripts/check-figures.sh` 를 돌려 `problems` 가 빌 때까지 고치고, brief 와 함께 `contact-sheet.png` 경로를 보고한다.
 ```

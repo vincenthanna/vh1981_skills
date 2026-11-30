@@ -100,6 +100,14 @@ $KB htmlcheck $KBDIR/reports/techdocs/<파일>.html
 - `summary_unexplained_ids`, `summary_too_long`, `summary_dense_paragraphs` 가 나오면 요약을 고친다. KB devlog의 run ID, 카메라 번호, 데이터셋 이름을 요약에 그대로 옮기지 말고 뜻으로 쓴다.
 - `no_animation` 이 나오면 돌아가는 것을 설명하는 절에 흐름·단계·누적 도식을 넣는다. 정말 움직일 것이 없으면 그 그림의 `<figcaption data-noanim>` 에 이유를 쓴다.
 
+그다음 그림을 브라우저로 찍어 본다.
+
+```bash
+bash $KBDIR/.kb/bin/check-figures.sh $KBDIR/reports/techdocs/<파일>.html
+```
+
+`problems` 가 빌 때까지 고치고, 결과 JSON 의 `info.contact_sheet` 그림을 Read 로 열어 단계마다 그림이 대본대로 바뀌는지 본다. 항목의 뜻은 techreport §7 에 있다. 종료 코드가 2(node 나 브라우저가 없음)이면 고치지 말고 검증 기록 절에 "그림 화면 검사 건너뜀"과 그 이유를 적는다.
+
 대화 세션에서는 `doc-style.md` "요약은 그 안에서 완결한다"의 맥락 없는 subagent 읽히기와 techreport §8 11단계의 본문 독자 시험도 한다. 무인 실행에서는 subagent를 쓸 수 없으므로 둘 다 스스로 답한다. 요약만 다시 읽고 `$GL/doc-style.md` 의 질문 1~6에 답해 막히는 말을 고친다. 흐름 그림 하나의 figcaption 과 라벨만 다시 읽고 "무엇이 들어와서, 어떤 단계를 거쳐, 무엇이 나가는가"에 답해 대본과 다르면 고친다.
 
 ### 7. 기록과 게시

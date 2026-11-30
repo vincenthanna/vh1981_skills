@@ -9,7 +9,7 @@
     {
       "name": "vh1981",
       "description": "vh1981's productivity skills: devlog / md-to-html / md-tidy / humanizer / techreport / kb / kb-report / kb-techdoc / sessions / state-machines for session work logs and investigation docs, markdown-to-HTML export, conservative markdown cleanup, de-AI polishing of outgoing Slack/PR/email text, standalone HTML technical reports with explanatory flow and step animations, a cross-repo devlog knowledge base reachable locally or over ssh, cron-built daily/weekly work logs, tech docs generated from it with verified references, restoring the Claude sessions of a repo's tmux windows, and mapping implicit state machines when debugging, optimizing or verifying state-changing code, plus default guidelines injected into every session (purpose titles, self-contained paragraphed summaries, plain explanations for non-experts). worklog and prjdocs remain only as deprecated aliases of devlog",
-      "version": "1.20.0",
+      "version": "1.21.0",
       "author": {
         "name": "vh1981"
       },

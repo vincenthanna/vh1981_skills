@@ -260,6 +260,32 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/kb/scripts/kb.py htmlcheck report.html # �
 
 `info` 의 `flow_figures`, `step_figures`, `build_figures` 는 각 부품의 개수다. 돌아가는 것을 설명한 절의 수와 견줘 본다.
 
+**그림은 브라우저로 찍어 본다.** `htmlcheck` 는 글만 읽으므로 그림이 실제로 어떻게 보이는지는 모른다. 아래 스크립트가 headless Chromium 으로 보고서를 열고, 흐름·단계·누적 도식을 단계마다 멈춰 400px 와 1280px 폭에서 찍는다. 움직임 줄이기 설정과 JS 를 끈 화면도 찍고, 전부 한 장(`contact-sheet.png`)으로 모은다.
+
+```bash
+bash ${CLAUDE_PLUGIN_ROOT}/skills/techreport/scripts/check-figures.sh report.html [출력 디렉터리]
+```
+
+처음 실행하면 `playwright-core` 를 `~/.cache/vh1981/playwright` 에 설치한다. 브라우저는 `~/.cache/ms-playwright` 의 Chromium 이나 시스템 Chrome 을 쓴다. 출력 디렉터리를 주지 않으면 `${TMPDIR:-/tmp}/figcheck-<파일 이름>` 에 쓴다. 종료 코드는 0 통과, 1 문제 있음, 2 실행 못 함(node 나 브라우저가 없음)이다. 2 이면 검증 기록에 건너뛰었다고 적는다.
+
+결과는 `htmlcheck` 와 같은 JSON 이다. `problems` 가 비어야 하고, `contact-sheet.png` 는 Read 로 직접 본다.
+
+| 항목 | 구분 | 뜻 |
+|---|---|---|
+| `frame_unchanged` | 문제 | 단계가 넘어가도 그림이 같다. 그 단계는 보여 주는 것이 없다 |
+| `label_clipped` | 문제 | 마지막 단계에서 그림 글자가 SVG 밖으로 나가 잘린다 |
+| `overflow_400`, `overflow_1280` | 문제 | 그 폭에서 페이지에 가로 스크롤이 생긴다. 넘치는 요소를 함께 적는다 |
+| `reduced_not_final`, `nojs_incomplete` | 문제 | 움직임 줄이기나 JS 를 끈 화면에서 누적 도식의 묶음이나 흐름의 값이 숨어 있다. 정적 최종 그림이 완결되지 않았다는 뜻이다 |
+| `missing_buttons` | 문제 | 다시 보기 버튼이 없거나, 단계 모드인데 이전/다음 버튼이 없다 |
+| `page_errors` | 문제 | 스크립트 오류나 불러오지 못한 자원 |
+| `label_overlap` | 경고 | 그림 글자끼리 30% 넘게 겹친다 |
+| `labels_small_400` | 경고 | 400px 폭에서 그림 글자가 8px 보다 작다 |
+| `too_many_steps` | 경고 | 한 그림이 12단계를 넘는다. 그림을 나눈다 |
+| `infinite_animation` | 경고 | 끝없이 반복하는 애니메이션이 있다 |
+| `no_player_hook` | 경고 | 재생기 훅(`window.__figs`)이 없는 옛 보고서다. 다음 버튼으로 넘기며 찍거나 멈춘 뒤 한 장만 찍고, 단계 비교는 건너뛴다 |
+
+라벨의 뜻이 통하는지는 이 스크립트가 보지 못한다. 그것은 §8 11단계의 본문 독자 시험이 맡는다.
+
 `htmlcheck` 를 쓸 수 없는 곳에서는 아래로 같은 기본 검사를 한다. `node` 는 프로세스 치환(`<(...)`)을 읽지 못하므로 스크립트를 임시 파일로 뺀다.
 
 ```bash
@@ -320,7 +346,7 @@ node --check "${TMPDIR:-/tmp}/report-check.js"
     <뽑은 글>
     ```
 
-12. §7 검사를 돌린다.
+12. §7 검사를 돌린다. `check-figures.sh` 의 `contact-sheet.png` 를 열어 단계마다 그림이 대본 STORY 대로 바뀌는지 본다.
 13. `scripts/serve_devlog.sh docs/devlog` 로 서버를 띄우고(§6) 보고서 주소를 알려준다. 서버 PID·로그·중지 방법을 함께 적는다.
     보고서 주소는 색인 페이지의 `/d/<project>/<stem>` 이다.
 

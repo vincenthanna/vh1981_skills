@@ -53,6 +53,8 @@ mkdir -p "$KB/.kb/bin" "$KB/.kb/logs" "$KB/reports/daily" "$KB/reports/weekly" "
 cp "$PLUG/skills/kb/scripts/kb.py" "$KB/.kb/bin/kb.py"
 cp "$PLUG/scripts/check-summary.py" "$KB/.kb/bin/check-summary.py"
 cp "$PLUG/skills/techreport/scripts/serve_devlog.py" "$PLUG/skills/techreport/scripts/serve_devlog.sh" "$KB/.kb/bin/"
+# check-figures.cjs finds the Korean font in fonts/ next to itself
+cp "$PLUG/skills/techreport/scripts/check-figures.sh" "$PLUG/skills/techreport/scripts/check-figures.cjs" "$KB/.kb/bin/"
 mkdir -p "$KB/.kb/bin/fonts"
 cp "$PLUG/skills/techreport/scripts/fonts/"* "$KB/.kb/bin/fonts/"
 cp "$HERE/run.sh" "$KB/.kb/bin/kb-report-run.sh"

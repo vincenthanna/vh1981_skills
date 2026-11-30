@@ -599,6 +599,9 @@ html:not(.js) .steps .step{display:block;margin-bottom:18px}
     });
     // 자동 재생할 수 없는 브라우저에서 버튼 없는 그림은 최종 프레임으로 둔다
     go(withNav || canIO ? 0 : n - 1, false);
+    // scripts/check-figures.sh 가 프레임마다 멈춰 찍을 때 쓴다
+    (window.__figs = window.__figs || []).push({ box: box, n: n, stepMode: stepMode,
+      go: function (k) { stop(); go(k, false); } });
     if (opt.auto && !stepMode && !reduce && canIO) {
       var io = new IntersectionObserver(function (es) {
         if (!es[0].isIntersecting) return;

@@ -645,6 +645,35 @@ assert_contains "install.sh copies doc-style.md for unattended runs" 'guidelines
 assert_contains "install.sh copies check-summary.py for unattended runs" 'scripts/check-summary.py' "$INST"
 assert_contains "install.sh copies techreport reference files" 'techreport/reference/"*.md' "$INST"
 assert_contains "the cron run may call check-summary.py" 'check-summary.py:*' "$(cat "$ROOT/plugins/vh1981/skills/kb-report/scripts/run.sh")"
+FIG="$ROOT/plugins/vh1981/skills/techreport/scripts/check-figures"
+assert_contains "the template player exposes frames to check-figures" 'window.__figs' "$(cat "$TPL")"
+assert_contains "install.sh copies check-figures next to the font" 'scripts/check-figures.cjs" "$KB/.kb/bin/' "$INST"
+assert_contains "the cron run may call check-figures.sh" 'check-figures.sh:*' "$(cat "$ROOT/plugins/vh1981/skills/kb-report/scripts/run.sh")"
+assert_contains "check-figures.sh parses" "rc=0" "$(bash -n "$FIG.sh" 2>&1; echo "rc=$?")"
+command -v node >/dev/null && assert_contains "check-figures.cjs parses" "rc=0" "$(node --check "$FIG.cjs" 2>&1; echo "rc=$?")"
+# Browser run only where playwright-core is already installed; the test never installs it.
+if command -v node >/dev/null && [ -d "${XDG_CACHE_HOME:-$HOME/.cache}/vh1981/playwright/node_modules/playwright-core" ]; then
+  python3 - "$TPL" "$KBT/figbad.html" <<'PY'
+import re, sys
+h = open(sys.argv[1], encoding='utf-8').read()
+i = h.index('<div class="steps">')
+m = re.search(r'(?s)(\s*<div class="step">.*?</div>\n)(\s*</div>\n\s*</div>)', h[i:])
+h = h[:i + m.start(2)] + m.group(1) + h[i + m.start(2):]          # 3rd step = 2nd: unchanged frame
+h = h.replace('<text x="720" y="34" font-size="12" style="fill:var(--mut)">나가는 것</text>',
+              '<text x="720" y="34" font-size="12" style="fill:var(--mut)">나가는 것</text><text x="860" y="60">잘린 라벨</text>', 1)
+h = h.replace('</style>', '.build g[data-step="3"]{opacity:0 !important}</style>', 1)
+h = h.replace('</html>', '<div style="width:1500px">x</div><script>undefinedFn()</script></html>')
+open(sys.argv[2], 'w', encoding='utf-8').write(h)
+PY
+  out=$(timeout 170 bash "$FIG.sh" "$KBT/figbad.html" "$KBT/figbad" 2>&1; echo "rc=$?")
+  assert_contains "check-figures fails a broken report" "rc=1" "$out"
+  for k in frame_unchanged label_clipped overflow_400 reduced_not_final nojs_incomplete page_errors; do
+    assert_contains "check-figures reports $k" "\"$k\"" "$out"
+  done
+  assert_contains "check-figures writes a contact sheet" "yes" "$([ -s "$KBT/figbad/contact-sheet.png" ] && echo yes)"
+else
+  echo "skip check-figures browser run (playwright-core not installed)"
+fi
 printf '<title>L</title><p class="lede">첫 문단.</p><p class="lede">둘째 문단.</p>' > "$KBT/l.html"
 assert_contains "the index row joins every lede paragraph" "첫 문단. 둘째 문단." "$(python3 -c "import sys;sys.path.insert(0,'$ROOT/plugins/vh1981/skills/techreport/scripts');import serve_devlog as s;from pathlib import Path;print(s._head(Path('$KBT/l.html'))['lede'])" 2>&1)"
 mkdir -p "$KBT/kb/reports/techdocs"; printf '<title>TD</title>' > "$KBT/kb/reports/techdocs/repos__repo__proj.html"

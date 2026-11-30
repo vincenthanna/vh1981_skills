@@ -49,7 +49,7 @@ $TO "$CLAUDE" -p "$NAME 스킬을 실행한다: $ARGS
 스킬 본문은 $SKILL 이다. Read로 읽고 그대로 따른다. 스킬의 '<이 skill 디렉토리>' 는 $(dirname "$SKILL") 다.
 이 실행은 cron이 띄운 무인 실행이다. 질문하지 말고 끝까지 진행한다." \
   --allowedTools "Bash(python3 $KB/.kb/bin/kb.py:*)" "Bash(python3 $KB/.kb/bin/check-summary.py:*)" \
-                 "Bash(bash $KB/.kb/bin/serve_devlog.sh:*)" \
+                 "Bash(bash $KB/.kb/bin/serve_devlog.sh:*)" "Bash(bash $KB/.kb/bin/check-figures.sh:*)" \
                  "Read" "Write" "Edit" "Glob" "Grep" $EXTRA_TOOLS \
   --permission-mode acceptEdits
 rc=$?

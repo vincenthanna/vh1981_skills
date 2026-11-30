@@ -63,6 +63,7 @@
 - [ ] 흐름·누적 도식에 다시 보기(단계 모드에서는 처음부터) 버튼이 있는가
 - [ ] **멈춘 상태가 최종 상태인가.** JS 를 꺼도 정보가 다 보이는가
 - [ ] `prefers-reduced-motion: reduce` 에서 즉시 최종 상태가 되는가
+- [ ] `scripts/check-figures.sh` 의 `problems` 가 비었는가. `contact-sheet.png` 에서 단계마다 그림이 대본대로 바뀌는가
 - [ ] 인쇄했을 때 단계가 전부 펼쳐지는가
 - [ ] 막대는 `data-w`, 선은 `data-len`, 숫자는 `data-to` 에 **최종값**이 들어 있는가
 - [ ] 흐름 그림의 `.fl-val` 이 JS 없이도 보이는 정적 도식으로 읽히는가 (`data-at` 이 실제 단계 위치와 맞는가).
